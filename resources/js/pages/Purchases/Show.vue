@@ -13,7 +13,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Ban, PackageCheck, Pencil } from 'lucide-vue-next';
+import { Ban, PackageCheck, Pencil, Printer } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Item {
@@ -35,6 +35,9 @@ const props = defineProps<{
         supplier: string;
         supplier_document_id: string;
         supplier_document: string | null;
+        payment_type: 'cash' | 'credit';
+        due_date: string | null;
+        paid_amount: string;
         warehouse: string;
         notes: string | null;
         total: string;
@@ -96,6 +99,9 @@ const closeAnnul = (open: boolean) => {
         <PageHeader :title="`Compra ${purchase.number}`" :description="`${purchase.supplier} · ${formatDate(purchase.date)}`">
             <template #actions>
                 <PurchaseStatusBadge :status="purchase.status" />
+                <Button variant="outline" as-child>
+                    <a :href="route('purchases.pdf', { purchase: purchase.id })" target="_blank"><Printer /> Imprimir / PDF</a>
+                </Button>
                 <Button v-if="purchase.status === 'draft' && can('purchases.edit')" variant="outline" as-child>
                     <Link :href="route('purchases.edit', { purchase: purchase.id })"><Pencil /> Editar</Link>
                 </Button>
@@ -126,6 +132,13 @@ const closeAnnul = (open: boolean) => {
                 <div>
                     <p class="text-muted-foreground">Registrada por</p>
                     <p class="font-medium">{{ purchase.created_by ?? '—' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted-foreground">Forma de pago</p>
+                    <p class="font-medium">{{ purchase.payment_type === 'credit' ? `Crédito · vence ${formatDate(purchase.due_date)}` : 'Contado' }}</p>
+                    <p v-if="purchase.payment_type === 'credit'" class="tabular text-xs text-muted-foreground">
+                        Pagado {{ formatMoney(purchase.paid_amount) }} de {{ formatMoney(purchase.total) }}
+                    </p>
                 </div>
                 <div v-if="purchase.received_at">
                     <p class="text-muted-foreground">Recibida</p>

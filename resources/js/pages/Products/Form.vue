@@ -21,6 +21,7 @@ interface EditableProduct {
     category_id: number | null;
     unit_id: number;
     sale_price: string;
+    wholesale_price: string | null;
     is_inventoried: boolean;
     min_stock: string;
 }
@@ -44,12 +45,13 @@ const form = useForm({
     category_id: props.product?.category_id ? String(props.product.category_id) : '',
     unit_id: props.product?.unit_id ? String(props.product.unit_id) : String(props.units[0]?.id ?? ''),
     sale_price: props.product?.sale_price ?? '0.00',
+    wholesale_price: props.product?.wholesale_price ?? '',
     is_inventoried: props.product?.is_inventoried ?? true,
     min_stock: props.product?.min_stock ?? '0',
 });
 
 const submit = () => {
-    const data = form.transform((d) => ({ ...d, category_id: d.category_id === '' ? null : d.category_id }));
+    const data = form.transform((d) => ({ ...d, category_id: d.category_id === '' ? null : d.category_id, wholesale_price: d.wholesale_price === '' ? null : d.wholesale_price }));
     if (props.product) {
         data.put(route('products.update', { product: props.product.id }), { preserveScroll: true });
     } else {
@@ -64,7 +66,7 @@ const submit = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader
             :title="isEdit ? 'Editar producto' : 'Nuevo producto'"
-            description="El precio se guarda tal como se ingresa; el tratamiento del IGV se definirá en Ventas."
+            description="Datos del producto, precios y control de stock."
         />
 
         <form class="max-w-3xl" @submit.prevent="submit">
@@ -104,6 +106,12 @@ const submit = () => {
                             <Input id="sale_price" v-model="form.sale_price" type="number" step="0.01" min="0" inputmode="decimal" required />
                             <InputError :message="form.errors.sale_price" />
                         </div>
+                    </div>
+
+                    <div class="grid gap-2 sm:max-w-xs">
+                        <Label for="wholesale_price">Precio mayorista (S/, opcional)</Label>
+                        <Input id="wholesale_price" v-model="form.wholesale_price" type="number" step="0.01" min="0" inputmode="decimal" />
+                        <InputError :message="form.errors.wholesale_price" />
                     </div>
 
                     <div class="grid gap-2">

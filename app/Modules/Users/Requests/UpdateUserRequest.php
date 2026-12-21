@@ -6,6 +6,7 @@ namespace App\Modules\Users\Requests;
 
 use App\Models\User;
 use App\Shared\Enums\RoleName;
+use App\Shared\Rules\LoginName;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'email:rfc', 'max:150', Rule::unique(User::class, 'email')->ignore($target->id)],
+            'email' => ['required', 'string', 'max:150', new LoginName, Rule::unique(User::class, 'email')->ignore($target->id)],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{6,20}$/'],
             // Contraseña opcional al editar: vacía = no cambia.
             'password' => ['nullable', 'confirmed', Password::defaults()],
@@ -63,7 +64,7 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name' => 'nombre',
-            'email' => 'correo electrónico',
+            'email' => 'usuario o correo',
             'phone' => 'teléfono',
             'password' => 'contraseña',
             'roles' => 'roles',

@@ -69,8 +69,7 @@ const statusVariant = { sent: 'success', failed: 'destructive', skipped: 'second
             v-if="mailer === 'log'"
             class="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
         >
-            Modo demostración: el correo no sale a internet, solo se registra en el log del servidor. Configura el servicio de correo en el archivo
-            .env para enviar de verdad.
+            El envío de correo aún no está activado: los recordatorios quedan registrados, pero no llegan al cliente.
         </p>
 
         <Card>

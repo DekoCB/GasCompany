@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
@@ -50,6 +51,7 @@ const typeLabel = (value: string) => props.documentTypes.find((t) => t.value ===
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Clientes" description="Personas y empresas a las que se vende. Los clientes no se eliminan: se desactivan.">
             <template #actions>
+                <ExportMenu list="clientes" permission="customers.export" />
                 <Button v-if="can('customers.create')" as-child>
                     <Link :href="route('customers.create')"><Plus /> Nuevo cliente</Link>
                 </Button>
@@ -100,7 +102,7 @@ const typeLabel = (value: string) => props.documentTypes.find((t) => t.value ===
                     <TableEmpty v-if="customers.data.length === 0" :colspan="6" />
                     <TableRow v-for="c in customers.data" :key="c.id">
                         <TableCell class="font-medium">
-                            {{ c.name }}
+                            <Link :href="route('customers.show', { customer: c.id })" class="text-primary hover:underline dark:text-blue-400">{{ c.name }}</Link>
                             <span v-if="c.trade_name" class="block text-xs font-normal text-muted-foreground">{{ c.trade_name }}</span>
                         </TableCell>
                         <TableCell class="tabular">

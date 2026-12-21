@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import InventoryTabs from '@/components/InventoryTabs.vue';
@@ -81,8 +82,9 @@ const close = (open: boolean) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader
             title="Kardex"
-            description="Historial inmutable de movimientos. Un error se corrige con un movimiento compensatorio, nunca editando."
-        />
+            description="Historial inmutable de movimientos. Un error se corrige con un movimiento compensatorio, nunca editando.">
+            <template #actions><ExportMenu list="kardex" permission="inventory.export" /></template>
+        </PageHeader>
 
         <InventoryTabs current="kardex" />
 

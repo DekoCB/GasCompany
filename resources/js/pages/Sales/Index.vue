@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
 import TablePagination from '@/components/TablePagination.vue';
@@ -43,6 +44,7 @@ const { state, sortBy, setFilter, goToPage } = useServerTable(() => route('sales
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Ventas" description="Cada venta descuenta stock al registrarse. Las ventas a crédito generan sus cuotas automáticamente.">
             <template #actions>
+                <ExportMenu list="ventas" permission="sales.export" />
                 <Button v-if="can('sales.create')" as-child>
                     <Link :href="route('sales.create')"><Plus /> Nueva venta</Link>
                 </Button>

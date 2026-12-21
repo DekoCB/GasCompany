@@ -26,6 +26,7 @@ class ReportController extends Controller
             'types' => collect(ReportService::TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'filters' => ['type' => $type, 'from' => $from, 'to' => $to],
             'report' => $this->reports->run($type, $from, $to),
+            'dated' => ReportService::DATED,
         ]);
     }
 
@@ -38,7 +39,8 @@ class ReportController extends Controller
 
         $this->audit->log('report.exported', 'Reporte exportado: '.ReportService::TYPES[$type], null, ['type' => $type, 'from' => $from, 'to' => $to, 'format' => $format], $request->user());
 
-        $meta = in_array($type, ['sales', 'collections'], true) ? [['Período', "{$from} al {$to}"]] : [['Al', now()->toDateString()]];
+        $date = fn (string $d) => date('d/m/Y', strtotime($d));
+        $meta = in_array($type, ReportService::DATED, true) ? [['Período', $date($from).' al '.$date($to)]] : [['Al', now()->format('d/m/Y')]];
 
         return TabularDocument::download(
             $format, ReportService::TYPES[$type], "reporte-{$type}-".now()->format('Ymd'),

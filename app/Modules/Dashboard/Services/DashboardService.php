@@ -21,7 +21,21 @@ class DashboardService
 
         if ($user->can('sales.view')) {
             $sum = fn (string $from) => bcadd((string) DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', $from)->where('sale_date', '<=', $today)->sum('total'), '0', 2);
-            $kpis['sales'] = ['today' => $sum($today), 'month' => $sum($monthStart), 'series' => $this->salesSeries($today)];
+            $previous = (string) DB::table('sales')->where('status', 'completed')
+                ->whereBetween('sale_date', [now()->subMonthNoOverflow()->startOfMonth()->toDateString(), now()->subMonthNoOverflow()->toDateString()])->sum('total');
+            $month = $sum($monthStart);
+            $kpis['sales'] = [
+                'today' => $sum($today), 'month' => $month, 'previous' => bcadd($previous, '0', 2),
+                'change' => (float) $previous > 0 ? round(((float) $month - (float) $previous) / (float) $previous * 100, 1) : null,
+                'series' => $this->salesSeries($today),
+            ];
+            $kpis['top_products'] = DB::table('sale_items as i')->join('sales as s', 's.id', '=', 'i.sale_id')->join('products as p', 'p.id', '=', 'i.product_id')
+                ->where('s.status', 'completed')->where('s.sale_date', '>=', now()->subDays(29)->toDateString())->groupBy('p.id', 'p.name')
+                ->selectRaw('p.name, sum(i.line_total) as amount')->orderByDesc('amount')->limit(6)->get()
+                ->map(fn ($r) => ['label' => $r->name, 'value' => (float) $r->amount])->all();
+            $kpis['payment_mix'] = DB::table('sales')->where('status', 'completed')->where('sale_date', '>=', now()->subDays(29)->toDateString())
+                ->groupBy('payment_type')->selectRaw('payment_type, sum(total) as amount')->get()
+                ->map(fn ($r) => ['label' => $r->payment_type === 'credit' ? 'Crédito' : 'Contado', 'value' => (float) $r->amount])->all();
         }
 
         if ($user->can('collections.view')) {
@@ -37,6 +51,17 @@ class DashboardService
             $kpis['receivables'] = ['pending' => bcadd((string) $row->pending, '0', 2), 'overdue' => bcadd((string) $row->overdue, '0', 2)];
         }
 
+        if ($user->can('credits.view')) {
+            $kpis['top_debtors'] = DB::table('installments as i')->join('sales as s', 's.id', '=', 'i.sale_id')->join('customers as c', 'c.id', '=', 's.customer_id')
+                ->where('s.status', 'completed')->whereColumn('i.paid_amount', '<', 'i.amount')->groupBy('c.id', 'c.name')
+                ->selectRaw('c.id, c.name, sum(i.amount - i.paid_amount) as amount')->orderByDesc('amount')->limit(6)->get()
+                ->map(fn ($r) => ['label' => $r->name, 'value' => (float) $r->amount])->all();
+        }
+
+        if ($user->can('payables.view')) {
+            $kpis['payables'] = bcadd((string) DB::table('purchases')->where('status', 'received')->where('payment_type', 'credit')->sum(DB::raw('total - paid_amount')), '0', 2);
+        }
+
         if ($user->can('inventory.view')) {
             $kpis['stock'] = ['low' => $this->lowStock()];
         }
@@ -49,15 +74,15 @@ class DashboardService
         return $kpis;
     }
 
-    /** Ventas vigentes de los últimos 7 días (incluye días sin ventas en 0). @return list<array{date: string, total: string}> */
+    /** Ventas vigentes de los últimos 30 días (incluye días sin ventas en 0). @return list<array{date: string, total: string}> */
     private function salesSeries(string $today): array
     {
-        $from = now()->subDays(6)->toDateString();
+        $from = now()->subDays(29)->toDateString();
         $byDay = DB::table('sales')->where('status', 'completed')->whereBetween('sale_date', [$from, $today])
             ->groupBy('sale_date')->selectRaw('sale_date, sum(total) as total')->pluck('total', 'sale_date');
 
         $series = [];
-        for ($d = now()->subDays(6); $d->toDateString() <= $today; $d = $d->copy()->addDay()) {
+        for ($d = now()->subDays(29); $d->toDateString() <= $today; $d = $d->copy()->addDay()) {
             $key = $d->toDateString();
             $series[] = ['date' => $key, 'total' => bcadd((string) ($byDay[$key] ?? 0), '0', 2)];
         }

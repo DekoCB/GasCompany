@@ -12,6 +12,7 @@ use App\Shared\Services\AuditLogger;
 use App\Shared\Support\DataTable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -68,6 +69,31 @@ class SupplierController extends Controller
         ]);
 
         return redirect()->route('suppliers.index')->with('success', "Proveedor {$supplier->name} creado.");
+    }
+
+    public function show(Request $request, Supplier $supplier): Response
+    {
+        $props = [
+            'supplier' => $supplier->only(['id', 'document_type', 'document_number', 'name', 'trade_name', 'address', 'phone', 'email', 'contact_name', 'notes', 'is_active']),
+        ];
+
+        if ($request->user()->can('purchases.view')) {
+            $received = DB::table('purchases')->where('supplier_id', $supplier->id)->where('status', 'received');
+            $props['totals'] = [
+                'count' => (clone $received)->count(),
+                'amount' => (string) (clone $received)->sum('total'),
+                'pending' => (string) (clone $received)->where('payment_type', 'credit')->sum(DB::raw('total - paid_amount')),
+                'last' => (clone $received)->max('purchase_date'),
+            ];
+            $props['purchases'] = DB::table('purchases')->where('supplier_id', $supplier->id)->orderByDesc('id')->limit(20)
+                ->get(['id', 'number', 'purchase_date', 'status', 'payment_type', 'total']);
+            $props['topProducts'] = DB::table('purchase_items as i')->join('purchases as pu', 'pu.id', '=', 'i.purchase_id')->join('products as p', 'p.id', '=', 'i.product_id')
+                ->where('pu.supplier_id', $supplier->id)->where('pu.status', 'received')->groupBy('p.id', 'p.name')
+                ->selectRaw('p.name, sum(i.line_total) as amount')->orderByDesc('amount')->limit(5)->get()
+                ->map(fn ($r) => ['label' => $r->name, 'value' => (float) $r->amount]);
+        }
+
+        return Inertia::render('Suppliers/Show', $props);
     }
 
     public function edit(Supplier $supplier): Response

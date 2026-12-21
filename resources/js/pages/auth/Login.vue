@@ -28,7 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase title="Iniciar sesión" description="Ingresa con tu correo y contraseña para acceder al sistema">
+    <AuthBase title="Iniciar sesión" description="Ingresa con tu usuario y contraseña para acceder al sistema">
         <Head title="Iniciar sesión" />
 
         <div v-if="status" class="mb-4 text-center text-sm font-medium text-success">
@@ -38,16 +38,16 @@ const submit = () => {
         <form @submit.prevent="submit" class="flex flex-col gap-6">
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="email">Correo electrónico</Label>
+                    <Label for="email">Usuario o correo</Label>
                     <Input
                         id="email"
-                        type="email"
+                        type="text"
                         required
                         autofocus
                         tabindex="1"
-                        autocomplete="email"
+                        autocomplete="username"
                         v-model="form.email"
-                        placeholder="correo@empresa.com"
+                        placeholder="Usuario"
                     />
                     <InputError :message="form.errors.email" />
                 </div>

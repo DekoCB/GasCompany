@@ -25,6 +25,9 @@ class SaveCustomerRequest extends PartyRequest
 
     protected function extraRules(): array
     {
-        return ['credit_limit' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99']];
+        return [
+            'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'price_tier' => ['nullable', 'in:retail,wholesale'],
+        ];
     }
 }

@@ -6,6 +6,7 @@ namespace App\Modules\Users\Requests;
 
 use App\Models\User;
 use App\Shared\Enums\RoleName;
+use App\Shared\Rules\LoginName;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'string', 'email:rfc', 'max:150', Rule::unique(User::class, 'email')],
+            'email' => ['required', 'string', 'max:150', new LoginName, Rule::unique(User::class, 'email')],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{6,20}$/'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'roles' => ['required', 'array', 'min:1'],
@@ -58,7 +59,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => 'nombre',
-            'email' => 'correo electrónico',
+            'email' => 'usuario o correo',
             'phone' => 'teléfono',
             'password' => 'contraseña',
             'roles' => 'roles',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PurchaseStatusBadge from '@/components/PurchaseStatusBadge.vue';
 import SortableHead from '@/components/SortableHead.vue';
@@ -46,6 +47,7 @@ const { state, sortBy, setFilter, goToPage } = useServerTable(() => route('purch
             description="Una compra en borrador no afecta el stock; al confirmar la recepción, las existencias se actualizan."
         >
             <template #actions>
+                <ExportMenu list="compras" permission="purchases.export" />
                 <Button v-if="can('purchases.create')" as-child>
                     <Link :href="route('purchases.create')"><Plus /> Nueva compra</Link>
                 </Button>

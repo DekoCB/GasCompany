@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\CashRegister\Models\CashMovement;
 use App\Modules\CashRegister\Models\CashSession;
 use App\Modules\Collections\Models\Collection;
+use App\Modules\Payables\Models\SupplierPayment;
 use App\Modules\Sales\Models\Sale;
 use App\Shared\Services\AuditLogger;
 use DomainException;
@@ -136,6 +137,10 @@ class CashService
             ->whereBetween('created_at', [$session->opened_at, $until])->sum('amount');
         $income = (string) $session->movements()->where('status', CashMovement::ACTIVE)->where('type', CashMovement::INCOME)->sum('amount');
         $expense = (string) $session->movements()->where('status', CashMovement::ACTIVE)->where('type', CashMovement::EXPENSE)->sum('amount');
+
+        $supplierPayments = (string) SupplierPayment::query()->where('method', 'cash')->where('status', SupplierPayment::ACTIVE)
+            ->whereBetween('created_at', [$session->opened_at, $until])->sum('amount');
+        $expense = bcadd($expense, $supplierPayments, 2);
 
         $opening = (string) $session->opening_amount;
         $expected = bcsub(bcadd(bcadd(bcadd($opening, $sales, 2), $collections, 2), $income, 2), $expense, 2);

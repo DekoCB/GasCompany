@@ -27,6 +27,8 @@ interface EditablePurchase {
     warehouse_id: number;
     purchase_date: string;
     supplier_document: string | null;
+    payment_type: string;
+    due_date: string | null;
     notes: string | null;
     items: { product_id: number; quantity: string; unit_cost: string }[];
 }
@@ -54,6 +56,8 @@ const form = useForm({
     warehouse_id: props.purchase ? String(props.purchase.warehouse_id) : String(props.warehouses[0]?.id ?? ''),
     purchase_date: props.purchase?.purchase_date ?? today,
     supplier_document: props.purchase?.supplier_document ?? '',
+    payment_type: props.purchase?.payment_type ?? 'cash',
+    due_date: props.purchase?.due_date ?? '',
     notes: props.purchase?.notes ?? '',
     items: (props.purchase?.items.map((i) => ({
         product_id: String(i.product_id),
@@ -123,6 +127,22 @@ const submit = () => {
                         <Label for="supplier_document">Comprobante del proveedor (opcional)</Label>
                         <Input id="supplier_document" v-model="form.supplier_document" placeholder="Ej. F001-00123" autocomplete="off" />
                         <InputError :message="form.errors.supplier_document" />
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-3">
+                        <div class="grid gap-2">
+                            <Label for="payment_type">Forma de pago</Label>
+                            <NativeSelect id="payment_type" v-model="form.payment_type">
+                                <option value="cash">Contado</option>
+                                <option value="credit">Crédito</option>
+                            </NativeSelect>
+                            <InputError :message="form.errors.payment_type" />
+                        </div>
+                        <div v-if="form.payment_type === 'credit'" class="grid gap-2">
+                            <Label for="due_date">Fecha de vencimiento</Label>
+                            <Input id="due_date" v-model="form.due_date" type="date" />
+                            <InputError :message="form.errors.due_date" />
+                        </div>
                     </div>
 
                     <!-- Detalle -->

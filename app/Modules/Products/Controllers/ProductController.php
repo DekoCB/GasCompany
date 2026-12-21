@@ -81,7 +81,7 @@ class ProductController extends Controller
         return Inertia::render('Products/Form', [
             'product' => $product->only([
                 'id', 'sku', 'name', 'description', 'category_id', 'unit_id',
-                'sale_price', 'is_inventoried', 'min_stock', 'is_active',
+                'sale_price', 'wholesale_price', 'is_inventoried', 'min_stock', 'is_active',
             ]),
             ...$this->options(),
         ]);

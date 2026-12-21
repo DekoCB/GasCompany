@@ -84,6 +84,9 @@ class PurchaseController extends Controller
                 'supplier' => $purchase->supplier->name,
                 'supplier_document_id' => $purchase->supplier->document_type.' '.$purchase->supplier->document_number,
                 'supplier_document' => $purchase->supplier_document,
+                'payment_type' => $purchase->payment_type,
+                'due_date' => $purchase->due_date?->toDateString(),
+                'paid_amount' => $purchase->paid_amount,
                 'warehouse' => $purchase->warehouse->name,
                 'notes' => $purchase->notes,
                 'total' => $purchase->total,
@@ -120,6 +123,8 @@ class PurchaseController extends Controller
                 'warehouse_id' => $purchase->warehouse_id,
                 'purchase_date' => $purchase->purchase_date->toDateString(),
                 'supplier_document' => $purchase->supplier_document,
+                'payment_type' => $purchase->payment_type,
+                'due_date' => $purchase->due_date?->toDateString(),
                 'notes' => $purchase->notes,
                 'items' => $purchase->items->map(fn ($i) => [
                     'product_id' => $i->product_id,

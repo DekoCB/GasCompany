@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
 import TablePagination from '@/components/TablePagination.vue';
@@ -47,8 +48,9 @@ const variantFor = (event: string) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader
             title="Auditoría"
-            description="Historial de operaciones importantes. Los registros son de solo lectura: no se pueden editar ni eliminar."
-        />
+            description="Historial de operaciones importantes. Los registros son de solo lectura: no se pueden editar ni eliminar.">
+            <template #actions><ExportMenu list="auditoria" permission="audit.export" /></template>
+        </PageHeader>
 
         <Card>
             <div class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">

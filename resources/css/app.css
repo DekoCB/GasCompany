@@ -93,11 +93,11 @@
         --muted-foreground: 215 16% 40%;
         --accent: 214 60% 95%;
         --accent-foreground: 218 54% 20%;
-        --destructive: 0 72% 51%;
+        --destructive: 0 72% 45%;
         --destructive-foreground: 0 0% 100%;
         --success: 142 76% 24%;
         --success-foreground: 0 0% 100%;
-        --warning: 32 95% 40%;
+        --warning: 32 95% 30%;
         --warning-foreground: 0 0% 100%;
         --border: 214 32% 91%;
         --input: 214 32% 85%;
@@ -246,5 +246,12 @@
     /* Números alineados en tablas y montos. */
     .tabular {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+/* En oscuro, el rojo como texto necesita ser más claro que el rojo de los botones. */
+@layer utilities {
+    .dark .text-destructive {
+        color: hsl(0 91% 71%);
     }
 }

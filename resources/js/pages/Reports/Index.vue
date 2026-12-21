@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BarList from '@/components/BarList.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatMoney } from '@/lib/format';
+import { formatDate, formatMoney } from '@/lib/format';
 import type { BreadcrumbItem, SelectOption } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { Download } from 'lucide-vue-next';
@@ -17,18 +18,25 @@ import { reactive } from 'vue';
 const props = defineProps<{
     types: SelectOption[];
     filters: { type: string; from: string; to: string };
-    report: { columns: Record<string, string>; rows: Record<string, string>[]; totals: Record<string, string> };
+    report: {
+        columns: Record<string, string>;
+        rows: Record<string, string>[];
+        totals: Record<string, string>;
+        chart: { label: string; value: number }[];
+    };
+    dated: string[];
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Reportes', href: '/reportes' }];
 const { can } = usePermissions();
 const f = reactive({ ...props.filters });
-const usesDates = () => f.type === 'sales' || f.type === 'collections';
+const usesDates = () => props.dated.includes(f.type);
 
 // Columnas monetarias: se formatean como dinero y se alinean a la derecha.
-const moneyKeys = ['total', 'amount', 'pending', 'overdue'];
+const moneyKeys = ['total', 'amount', 'pending', 'overdue', 'cost', 'margin'];
 const isMoney = (key: string) => moneyKeys.includes(key);
-const isNumber = (key: string) => isMoney(key) || ['quantity', 'min_stock'].includes(key);
+const isNumber = (key: string) => isMoney(key) || ['quantity', 'min_stock', 'percent'].includes(key);
+const show = (key: string, value: string) => (isMoney(key) ? formatMoney(value) : /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : value);
 
 const run = () => router.get(route('reports.index'), { ...f }, { preserveState: true, preserveScroll: true });
 const exportUrl = (format: string) => route('reports.export', { ...f, format });
@@ -40,7 +48,7 @@ const exportUrl = (format: string) => route('reports.export', { ...f, format });
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader
             title="Reportes"
-            description="Solo documentos vigentes (los anulados no se cuentan). Los montos no incluyen IGV: no hay regla tributaria definida."
+            description="Ventas, cartera, compras e inventario. Los documentos anulados no se cuentan."
         />
 
         <Card>
@@ -72,6 +80,10 @@ const exportUrl = (format: string) => route('reports.export', { ...f, format });
             </CardContent>
         </Card>
 
+        <Card v-if="report.chart.length">
+            <CardContent class="pt-6"><BarList :items="report.chart" /></CardContent>
+        </Card>
+
         <Card>
             <Table>
                 <TableHeader>
@@ -85,7 +97,7 @@ const exportUrl = (format: string) => route('reports.export', { ...f, format });
                     <TableEmpty v-if="report.rows.length === 0" :colspan="Object.keys(report.columns).length" />
                     <TableRow v-for="(row, i) in report.rows" :key="i">
                         <TableCell v-for="(_, key) in report.columns" :key="key" :class="isNumber(String(key)) ? 'tabular text-right' : ''">
-                            {{ isMoney(String(key)) ? formatMoney(row[key]) : row[key] }}
+                            {{ show(String(key), row[key]) }}
                         </TableCell>
                     </TableRow>
                 </TableBody>

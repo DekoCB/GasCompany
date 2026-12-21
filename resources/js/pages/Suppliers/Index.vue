@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
@@ -46,6 +47,7 @@ const { target, processing, confirm } = useToggleConfirm<SupplierRow>('suppliers
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Proveedores" description="Empresas y personas a las que se compra. Los proveedores no se eliminan: se desactivan.">
             <template #actions>
+                <ExportMenu list="proveedores" permission="suppliers.export" />
                 <Button v-if="can('suppliers.create')" as-child>
                     <Link :href="route('suppliers.create')"><Plus /> Nuevo proveedor</Link>
                 </Button>
@@ -84,7 +86,7 @@ const { target, processing, confirm } = useToggleConfirm<SupplierRow>('suppliers
                     <TableEmpty v-if="suppliers.data.length === 0" :colspan="5" />
                     <TableRow v-for="s in suppliers.data" :key="s.id">
                         <TableCell class="font-medium">
-                            {{ s.name }}
+                            <Link :href="route('suppliers.show', { supplier: s.id })" class="text-primary hover:underline dark:text-blue-400">{{ s.name }}</Link>
                             <span v-if="s.trade_name" class="block text-xs font-normal text-muted-foreground">{{ s.trade_name }}</span>
                         </TableCell>
                         <TableCell class="tabular">

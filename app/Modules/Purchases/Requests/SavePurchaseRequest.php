@@ -16,6 +16,12 @@ class SavePurchaseRequest extends FormRequest
         return $this->user()?->can("purchases.{$action}") ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $credit = $this->input('payment_type') === 'credit';
+        $this->merge(['payment_type' => $credit ? 'credit' : 'cash', 'due_date' => $credit ? $this->input('due_date') : null]);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -26,6 +32,8 @@ class SavePurchaseRequest extends FormRequest
             'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('is_active', true)],
             'purchase_date' => ['required', 'date', 'before_or_equal:today'],
             'supplier_document' => ['nullable', 'string', 'max:40'],
+            'payment_type' => ['required', Rule::in(['cash', 'credit'])],
+            'due_date' => ['nullable', 'required_if:payment_type,credit', 'date', 'after_or_equal:purchase_date'],
             'notes' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.product_id' => [
@@ -44,7 +52,7 @@ class SavePurchaseRequest extends FormRequest
     {
         return [
             'supplier_id' => 'proveedor', 'warehouse_id' => 'almacén', 'purchase_date' => 'fecha',
-            'supplier_document' => 'comprobante del proveedor', 'notes' => 'observaciones',
+            'supplier_document' => 'comprobante del proveedor', 'payment_type' => 'forma de pago', 'due_date' => 'fecha de vencimiento', 'notes' => 'observaciones',
             'items' => 'detalle', 'items.*.product_id' => 'producto',
             'items.*.quantity' => 'cantidad', 'items.*.unit_cost' => 'costo unitario',
         ];

@@ -115,6 +115,17 @@ return [
             'order' => 60,
         ],
 
+        'containers' => [
+            'label' => 'Balones prestados',
+            'group' => 'comercial',
+            'icon' => 'Cylinder',
+            'route' => 'containers.index',
+            'folder' => 'Containers',
+            'enabled' => true,
+            'actions' => ['view', 'create', 'export'],
+            'order' => 70,
+        ],
+
         // ---- Cartera y finanzas --------------------------------------------
         'credits' => [
             'label' => 'Créditos',
@@ -155,6 +166,17 @@ return [
             'enabled' => true,
             'actions' => ['view', 'create', 'edit', 'annul', 'approve', 'export', 'configure'],
             'order' => 40,
+        ],
+
+        'payables' => [
+            'label' => 'Cuentas por pagar',
+            'group' => 'cartera',
+            'icon' => 'Wallet',
+            'route' => 'payables.index',
+            'folder' => 'Payables',
+            'enabled' => true,
+            'actions' => ['view', 'create', 'annul', 'export'],
+            'order' => 50,
         ],
 
         // ---- Análisis -------------------------------------------------------

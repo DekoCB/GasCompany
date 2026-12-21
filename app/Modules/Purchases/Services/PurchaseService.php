@@ -101,6 +101,10 @@ class PurchaseService
                 throw new DomainException('La compra ya está anulada.');
             }
 
+            if (bccomp((string) $locked->paid_amount, '0', 2) > 0) {
+                throw new DomainException('La compra tiene pagos registrados; anula primero los pagos.');
+            }
+
             if ($locked->status === Purchase::RECEIVED) {
                 $movements = StockMovement::query()
                     ->where('reference_type', $locked->getMorphClass())

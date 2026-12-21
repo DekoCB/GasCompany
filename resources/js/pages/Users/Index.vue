@@ -102,7 +102,7 @@ const confirmToggle = () => {
                 <TableHeader>
                     <TableRow class="hover:bg-transparent">
                         <SortableHead column="name" :sort="state.sort" :direction="state.direction" @sort="sortBy">Nombre</SortableHead>
-                        <SortableHead column="email" :sort="state.sort" :direction="state.direction" @sort="sortBy">Correo</SortableHead>
+                        <SortableHead column="email" :sort="state.sort" :direction="state.direction" @sort="sortBy">Usuario</SortableHead>
                         <TableHead>Roles</TableHead>
                         <SortableHead column="is_active" :sort="state.sort" :direction="state.direction" @sort="sortBy">Estado</SortableHead>
                         <SortableHead column="last_login_at" :sort="state.sort" :direction="state.direction" @sort="sortBy"

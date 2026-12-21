@@ -125,7 +125,7 @@ class UserManagementTest extends TestCase
             'sin mayúsculas ni números' => [['password' => 'sololetrasminusculas', 'password_confirmation' => 'sololetrasminusculas'], 'password'],
             'confirmación distinta' => [['password_confirmation' => 'otra-distinta-123A'], 'password'],
             'correo duplicado' => [['email' => 'existe@example.com'], 'email'],
-            'correo inválido' => [['email' => 'no-es-correo'], 'email'],
+            'correo inválido' => [['email' => 'usuario con espacios'], 'email'],
             'sin nombre' => [['name' => ''], 'name'],
             'sin roles' => [['roles' => []], 'roles'],
             'rol inexistente' => [['roles' => ['dios']], 'roles.0'],

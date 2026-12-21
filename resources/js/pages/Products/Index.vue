@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
@@ -49,6 +50,7 @@ const { target, processing, confirm } = useToggleConfirm<ProductRow>('products.t
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Productos" description="Catálogo de productos y servicios. Los productos no se eliminan: se desactivan.">
             <template #actions>
+                <ExportMenu list="productos" permission="products.export" />
                 <Button variant="outline" as-child>
                     <Link :href="route('catalogs.index')"><ListTree /> Categorías y unidades</Link>
                 </Button>

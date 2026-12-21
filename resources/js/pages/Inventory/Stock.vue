@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import InventoryTabs from '@/components/InventoryTabs.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import SortableHead from '@/components/SortableHead.vue';
@@ -45,6 +46,7 @@ const { state, sortBy, setFilter, goToPage } = useServerTable(() => route('inven
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Inventarios" description="Existencias actuales por almacén. Todo cambio de stock queda registrado en el kardex.">
             <template #actions>
+                <ExportMenu list="existencias" permission="inventory.export" />
                 <Button v-if="can('inventory.create')" variant="outline" as-child>
                     <Link :href="route('inventory.transfers.create')"><ArrowLeftRight /> Transferir</Link>
                 </Button>

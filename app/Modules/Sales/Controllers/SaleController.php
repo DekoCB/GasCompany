@@ -70,21 +70,23 @@ class SaleController extends Controller
 
         return Inertia::render('Sales/Form', [
             'customers' => Customer::query()->where('is_active', true)->orderBy('name')->limit(1000)
-                ->get(['id', 'name', 'document_number', 'credit_limit'])
+                ->get(['id', 'name', 'document_number', 'credit_limit', 'price_tier'])
                 ->map(fn (Customer $c) => [
                     'id' => $c->id,
                     'label' => "{$c->name} · {$c->document_number}",
                     'credit_limit' => $c->credit_limit,
+                    'price_tier' => $c->price_tier,
                     'outstanding' => SaleService::outstandingBalance($c->id),
                 ]),
             'warehouses' => Warehouse::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'products' => Product::query()->where('is_active', true)->with('unit:id,code')->orderBy('name')->limit(1000)
-                ->get(['id', 'sku', 'name', 'unit_id', 'sale_price', 'is_inventoried'])
+                ->get(['id', 'sku', 'name', 'unit_id', 'sale_price', 'wholesale_price', 'is_inventoried'])
                 ->map(fn (Product $p) => [
                     'id' => $p->id,
                     'label' => "{$p->sku} · {$p->name}",
                     'unit' => $p->unit->code,
                     'price' => $p->sale_price,
+                    'wholesale_price' => $p->wholesale_price,
                     'is_inventoried' => $p->is_inventoried,
                 ]),
             'credit' => [

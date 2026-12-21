@@ -29,7 +29,7 @@
     <tbody>
     @forelse($rows as $row)
         <tr>@foreach($columns as $key => $label)
-            <td class="{{ in_array($key, $moneyKeys) ? 'r' : '' }}">{{ in_array($key, $moneyKeys) && is_numeric($row[$key] ?? null) ? 'S/ '.number_format((float) $row[$key], 2) : ($row[$key] ?? '') }}</td>
+            <td class="{{ in_array($key, $moneyKeys) ? 'r' : '' }}">{{ in_array($key, $moneyKeys) && is_numeric($row[$key] ?? null) ? 'S/ '.number_format((float) $row[$key], 2) : (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($row[$key] ?? '')) ? date('d/m/Y', strtotime($row[$key])) : ($row[$key] ?? '')) }}</td>
         @endforeach</tr>
     @empty
         <tr><td colspan="{{ count($columns) }}" style="text-align:center;color:#6b7280">Sin resultados</td></tr>

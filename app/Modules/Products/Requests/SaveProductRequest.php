@@ -38,6 +38,7 @@ class SaveProductRequest extends FormRequest
             'category_id' => ['nullable', 'integer', Rule::exists('product_categories', 'id')],
             'unit_id' => ['required', 'integer', Rule::exists('units', 'id')],
             'sale_price' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'wholesale_price' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'is_inventoried' => ['required', 'boolean'],
             'min_stock' => ['required', 'numeric', 'min:0', 'max:999999999999.999'],
         ];
@@ -55,6 +56,7 @@ class SaveProductRequest extends FormRequest
             'category_id' => 'categoría',
             'unit_id' => 'unidad',
             'sale_price' => 'precio de venta',
+            'wholesale_price' => 'precio mayorista',
             'is_inventoried' => 'control de inventario',
             'min_stock' => 'stock mínimo',
         ];

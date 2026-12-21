@@ -13,14 +13,14 @@ import { formatMoney } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 type Line = { product_id: string; quantity: string; unit_price: string };
 
 const props = defineProps<{
-    customers: { id: number; label: string; credit_limit: string; outstanding: string }[];
+    customers: { id: number; label: string; credit_limit: string; price_tier: string; outstanding: string }[];
     warehouses: { id: number; name: string }[];
-    products: { id: number; label: string; unit: string; price: string; is_inventoried: boolean }[];
+    products: { id: number; label: string; unit: string; price: string; wholesale_price: string | null; is_inventoried: boolean }[];
     credit: { max_installments: number; default_interval_days: number; can_override: boolean };
 }>();
 
@@ -48,6 +48,19 @@ const form = useForm({
 const isCredit = computed(() => form.payment_type === 'credit');
 const customer = computed(() => props.customers.find((c) => String(c.id) === form.customer_id));
 
+// Precio según la lista del cliente; si el producto no tiene mayorista se usa el público.
+const priceFor = (product: { price: string; wholesale_price: string | null }) =>
+    String(customer.value?.price_tier === 'wholesale' && product.wholesale_price !== null ? product.wholesale_price : product.price);
+
+watch(
+    () => form.customer_id,
+    () =>
+        form.items.forEach((line) => {
+            const product = props.products.find((p) => String(p.id) === line.product_id);
+            if (product) line.unit_price = priceFor(product);
+        }),
+);
+
 const addLine = () => form.items.push(emptyLine());
 const removeLine = (i: number) => {
     if (form.items.length > 1) form.items.splice(i, 1);
@@ -55,7 +68,7 @@ const removeLine = (i: number) => {
 const pickProduct = (line: Line, id: string) => {
     line.product_id = id;
     const product = props.products.find((p) => String(p.id) === id);
-    if (product) line.unit_price = String(product.price);
+    if (product) line.unit_price = priceFor(product);
 };
 const unitOf = (id: string) => props.products.find((p) => String(p.id) === id)?.unit ?? '';
 

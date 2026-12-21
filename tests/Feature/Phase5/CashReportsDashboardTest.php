@@ -182,7 +182,7 @@ class CashReportsDashboardTest extends TestCase
 
         $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertInertia(fn ($p) => $p
             ->where('kpis.sales.today', '300.00')
-            ->has('kpis.sales.series', 7)
+            ->has('kpis.sales.series', 30)
             ->where('kpis.receivables.pending', '100.00')
             ->where('kpis.collections.month', '0.00')
             ->where('kpis.stock.low', 0)

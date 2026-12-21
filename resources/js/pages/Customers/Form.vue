@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NativeSelect } from '@/components/ui/native-select';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import PartyFields from '@/components/PartyFields.vue';
@@ -22,6 +23,7 @@ interface EditableCustomer {
     email: string | null;
     contact_name: string | null;
     credit_limit: string;
+    price_tier: string;
     notes: string | null;
 }
 
@@ -43,6 +45,7 @@ const form = useForm({
     email: props.customer?.email ?? '',
     contact_name: props.customer?.contact_name ?? '',
     credit_limit: props.customer?.credit_limit ?? '0.00',
+    price_tier: props.customer?.price_tier ?? 'retail',
     notes: props.customer?.notes ?? '',
 });
 
@@ -61,7 +64,7 @@ const submit = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader
             :title="isEdit ? 'Editar cliente' : 'Nuevo cliente'"
-            description="El límite de crédito es referencial; las condiciones de crédito se definirán en el módulo de Créditos."
+            description="Datos del cliente, límite de crédito y lista de precios."
         />
 
         <form class="max-w-3xl" @submit.prevent="submit">
@@ -73,6 +76,15 @@ const submit = () => {
                         <Label for="credit_limit">Límite de crédito (S/)</Label>
                         <Input id="credit_limit" v-model="form.credit_limit" type="number" step="0.01" min="0" inputmode="decimal" />
                         <InputError :message="form.errors.credit_limit" />
+                    </div>
+
+                    <div class="grid gap-2 sm:max-w-xs">
+                        <Label for="price_tier">Lista de precios</Label>
+                        <NativeSelect id="price_tier" v-model="form.price_tier">
+                            <option value="retail">Precio público</option>
+                            <option value="wholesale">Precio mayorista</option>
+                        </NativeSelect>
+                        <InputError :message="form.errors.price_tier" />
                     </div>
 
                     <div class="flex items-center gap-3">

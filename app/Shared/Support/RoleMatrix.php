@@ -45,7 +45,8 @@ final class RoleMatrix
                 'customers' => ['view', 'create', 'edit'],
                 'products' => ['view'],
                 'inventory' => ['view'],
-                'sales' => ['view', 'create', 'edit'],
+                'sales' => ['view', 'create', 'edit', 'export'],
+                'containers' => ['view', 'create', 'export'],
                 'credits' => ['view'],
                 'account_statements' => ['view', 'export'],
                 'reports' => ['view'],
@@ -56,12 +57,14 @@ final class RoleMatrix
                 'sales' => ['view'],
                 'collections' => ['view', 'create'],
                 'cash_register' => ['view', 'create', 'edit'],
+                'containers' => ['view', 'create'],
             ],
 
             RoleName::EncargadoAlmacen => [
                 'products' => ['view'],
                 'purchases' => ['view'],
                 'inventory' => ['view', 'create', 'edit', 'export'],
+                'containers' => ['view', 'create', 'export'],
             ],
 
             RoleName::EncargadoCobranzas => [
@@ -77,6 +80,7 @@ final class RoleMatrix
                 'products' => ['view'],
                 'suppliers' => ['view', 'create', 'edit', 'export'],
                 'purchases' => ['view', 'create', 'edit', 'export'],
+                'payables' => ['view', 'export'],
                 'inventory' => ['view'],
             ],
         };

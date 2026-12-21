@@ -14,7 +14,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Ban, HandCoins } from 'lucide-vue-next';
+import { Ban, HandCoins, Printer } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const props = defineProps<{
@@ -84,6 +84,9 @@ const close = (open: boolean) => {
                 <Badge :variant="sale.status === 'annulled' ? 'destructive' : 'success'">{{
                     sale.status === 'annulled' ? 'Anulada' : 'Vigente'
                 }}</Badge>
+                <Button variant="outline" as-child>
+                    <a :href="route('sales.pdf', { sale: sale.id })" target="_blank"><Printer /> Imprimir / PDF</a>
+                </Button>
                 <Button v-if="sale.status === 'completed' && sale.payment_type === 'credit' && can('collections.create')" variant="outline" as-child>
                     <Link :href="route('collections.create', { sale: sale.id })"><HandCoins /> Registrar cobranza</Link>
                 </Button>

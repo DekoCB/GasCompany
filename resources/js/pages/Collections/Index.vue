@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportMenu from '@/components/ExportMenu.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import InputError from '@/components/InputError.vue';
 import PageHeader from '@/components/PageHeader.vue';
@@ -17,7 +18,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { formatDate, formatMoney } from '@/lib/format';
 import type { BreadcrumbItem, Paginated, TableFilters } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Ban, Plus, Search } from 'lucide-vue-next';
+import { Ban, Plus, Printer, Search } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface CollectionRow {
@@ -69,6 +70,7 @@ const close = (open: boolean) => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageHeader title="Cobranzas" description="Pagos recibidos de ventas a crédito. Se aplican a las cuotas más antiguas primero.">
             <template #actions>
+                <ExportMenu list="cobranzas" permission="collections.export" />
                 <Button v-if="can('collections.create')" as-child>
                     <Link :href="route('collections.create')"><Plus /> Nueva cobranza</Link>
                 </Button>
@@ -129,6 +131,9 @@ const close = (open: boolean) => {
                         >
                         <TableCell>
                             <div class="flex justify-end">
+                                <Button variant="ghost" size="icon" as-child title="Imprimir recibo">
+                                    <a :href="route('collections.pdf', { collection: c.id })" target="_blank" :aria-label="`Imprimir recibo ${c.number}`"><Printer /></a>
+                                </Button>
                                 <Button
                                     v-if="c.status === 'active' && can('collections.annul')"
                                     variant="ghost"

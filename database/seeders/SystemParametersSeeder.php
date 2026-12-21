@@ -22,7 +22,7 @@ class SystemParametersSeeder extends Seeder
                 'type' => 'decimal',
                 'value' => '18.00',
                 'label' => 'Tasa de IGV (%)',
-                'description' => 'PROVISIONAL: porcentaje aplicado en compras y ventas. Confirmar con el contador de la empresa.',
+                'description' => 'Porcentaje de IGV de referencia; se aplicará al activar la facturación.',
             ],
             [
                 'key' => 'inventory.allow_negative_stock',
@@ -46,7 +46,7 @@ class SystemParametersSeeder extends Seeder
                 'type' => 'integer',
                 'value' => '12',
                 'label' => 'Máximo de cuotas por crédito',
-                'description' => 'PROVISIONAL: cantidad máxima de cuotas al vender a crédito.',
+                'description' => 'Cantidad máxima de cuotas al vender a crédito.',
             ],
             [
                 'key' => 'credit.default_interval_days',
@@ -54,7 +54,7 @@ class SystemParametersSeeder extends Seeder
                 'type' => 'integer',
                 'value' => '30',
                 'label' => 'Días entre cuotas (por defecto)',
-                'description' => 'PROVISIONAL: separación sugerida entre cuotas. Las cuotas son iguales y sin interés hasta definir las condiciones comerciales.',
+                'description' => 'Separación sugerida entre cuotas. Las cuotas son iguales y sin interés.',
             ],
             [
                 'key' => 'notifications.due_soon_days',
@@ -62,7 +62,7 @@ class SystemParametersSeeder extends Seeder
                 'type' => 'integer',
                 'value' => '3',
                 'label' => 'Avisar cuotas que vencen en (días)',
-                'description' => 'PROVISIONAL: se recuerdan las cuotas vencidas y las que vencen dentro de esta cantidad de días.',
+                'description' => 'Se recuerdan las cuotas vencidas y las que vencen dentro de esta cantidad de días.',
             ],
             [
                 'key' => 'notifications.min_days_between',
@@ -70,7 +70,7 @@ class SystemParametersSeeder extends Seeder
                 'type' => 'integer',
                 'value' => '7',
                 'label' => 'Días mínimos entre recordatorios al mismo cliente',
-                'description' => 'PROVISIONAL: evita enviar recordatorios repetidos al mismo cliente.',
+                'description' => 'Evita enviar recordatorios repetidos al mismo cliente.',
             ],
             [
                 'key' => 'notifications.auto_enabled',

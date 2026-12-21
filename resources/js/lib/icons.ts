@@ -1,6 +1,7 @@
 import {
     BarChart3,
     CreditCard,
+    Cylinder,
     FileCheck,
     FileText,
     HandCoins,
@@ -16,6 +17,7 @@ import {
     Truck,
     UserCog,
     Users,
+    Wallet,
     Warehouse,
     type LucideIcon,
 } from 'lucide-vue-next';
@@ -27,6 +29,7 @@ import {
 const icons: Record<string, LucideIcon> = {
     BarChart3,
     CreditCard,
+    Cylinder,
     FileCheck,
     FileText,
     HandCoins,
@@ -42,6 +45,7 @@ const icons: Record<string, LucideIcon> = {
     Truck,
     UserCog,
     Users,
+    Wallet,
     Warehouse,
 };
 

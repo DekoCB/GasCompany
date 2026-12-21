@@ -17,13 +17,15 @@ class Purchase extends Model
 
     public const ANNULLED = 'annulled';
 
-    protected $fillable = ['supplier_id', 'warehouse_id', 'purchase_date', 'supplier_document', 'notes'];
+    protected $fillable = ['supplier_id', 'warehouse_id', 'purchase_date', 'supplier_document', 'payment_type', 'due_date', 'notes'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
         return [
             'purchase_date' => 'date',
+            'due_date' => 'date',
+            'paid_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'received_at' => 'datetime',
             'annulled_at' => 'datetime',

@@ -77,8 +77,8 @@ const submit = () => {
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="email">Correo electrónico</Label>
-                            <Input id="email" v-model="form.email" type="email" required autocomplete="off" />
+                            <Label for="email">Usuario o correo</Label>
+                            <Input id="email" v-model="form.email" type="text" required autocomplete="off" />
                             <InputError :message="form.errors.email" />
                         </div>
                         <div class="grid gap-2">
