@@ -28,7 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase title="Iniciar sesión" description="Ingresa con tu usuario y contraseña para acceder al sistema">
+    <AuthBase hero title="Iniciar sesión" description="Ingresa con tu usuario y contraseña para acceder al sistema">
         <Head title="Iniciar sesión" />
 
         <div v-if="status" class="mb-4 text-center text-sm font-medium text-success">
