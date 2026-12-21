@@ -272,20 +272,25 @@ onBeforeUnmount(() => {
     filter: blur(calc(7 * var(--u)));
 }
 .sky-day {
-    background: linear-gradient(#bcd6ee 0%, #e8eef0 55%, #fbe9cf 100%);
+    background:
+        radial-gradient(38% 16% at 22% 22%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(34% 13% at 74% 14%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(30% 12% at 55% 38%, rgba(255, 255, 255, 0.6), transparent),
+        linear-gradient(#8fbbe6 0%, #c9def0 50%, #fbe6c8 100%);
 }
 .sky-night {
     opacity: var(--k);
     background:
-        radial-gradient(1.5px 1.5px at 12% 14%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 27% 8%, #fff, transparent),
-        radial-gradient(2px 2px at 41% 20%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 58% 10%, #fff, transparent),
-        radial-gradient(2px 2px at 72% 17%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 86% 7%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 93% 24%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 5% 30%, #fff, transparent),
-        linear-gradient(#070d1d 0%, #14213f 60%, #2b3557 100%);
+        radial-gradient(1.5px 1.5px at 12% 10%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 27% 6%, #fff, transparent),
+        radial-gradient(2px 2px at 41% 14%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 62% 8%, #fff, transparent),
+        radial-gradient(2px 2px at 78% 12%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 90% 5%, #fff, transparent),
+        radial-gradient(40% 18% at 30% 30%, rgba(88, 104, 150, 0.55), transparent),
+        radial-gradient(44% 16% at 72% 24%, rgba(96, 86, 140, 0.5), transparent),
+        radial-gradient(50% 14% at 50% 50%, rgba(70, 96, 150, 0.45), transparent),
+        linear-gradient(#060b1a 0%, #13203f 52%, #34426a 100%);
 }
 .home {
     will-change: transform;
