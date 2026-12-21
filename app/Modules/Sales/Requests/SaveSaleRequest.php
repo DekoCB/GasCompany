@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Sales\Requests;
+
+use App\Models\SystemParameter;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SaveSaleRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('sales.create') ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $maxInstallments = (int) SystemParameter::value('credit.max_installments', 12);
+
+        return [
+            'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('is_active', true)],
+            'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('is_active', true)],
+            'sale_date' => ['required', 'date', 'before_or_equal:today'],
+            'payment_type' => ['required', Rule::in(['cash', 'credit'])],
+            'installments' => ['exclude_unless:payment_type,credit', 'required', 'integer', 'min:1', 'max:'.$maxInstallments],
+            'interval_days' => ['exclude_unless:payment_type,credit', 'required', 'integer', 'min:1', 'max:365'],
+            'limit_override' => ['sometimes', 'boolean'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'items' => ['required', 'array', 'min:1', 'max:200'],
+            'items.*.product_id' => ['required', 'integer', 'distinct', Rule::exists('products', 'id')->where('is_active', true)],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999999999.999', 'decimal:0,3'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'customer_id' => 'cliente', 'warehouse_id' => 'almacén', 'sale_date' => 'fecha',
+            'payment_type' => 'forma de pago', 'installments' => 'número de cuotas', 'interval_days' => 'días entre cuotas',
+            'notes' => 'observaciones', 'items' => 'detalle', 'items.*.product_id' => 'producto',
+            'items.*.quantity' => 'cantidad', 'items.*.unit_price' => 'precio unitario',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'items.required' => 'Agrega al menos un producto.',
+            'items.min' => 'Agrega al menos un producto.',
+            'items.*.product_id.distinct' => 'Un producto no puede repetirse en la misma venta.',
+        ];
+    }
+}
