@@ -107,11 +107,11 @@ watch(
                 </Button>
             </div>
             <InputError :message="form.errors.document_number" />
-            <div v-if="result" class="flex flex-wrap items-start gap-2 rounded-lg border px-3 py-2 text-sm" :class="result.ok ? 'border-success/30 bg-success/10 text-success' : result.existing ? 'border-warning/40 bg-warning/10 text-warning' : 'bg-muted/50 text-muted-foreground'" role="status">
+            <div v-if="result" class="flex items-start gap-2 rounded-lg border px-3 py-2 text-sm" :class="result.ok ? 'border-success/30 bg-success/10 text-success' : result.existing ? 'border-warning/40 bg-warning/10 text-warning' : 'bg-muted/50 text-muted-foreground'" role="status">
                 <CircleCheck v-if="result.ok" class="mt-0.5 size-4 shrink-0" />
                 <CircleAlert v-else-if="result.existing" class="mt-0.5 size-4 shrink-0" />
                 <Info v-else class="mt-0.5 size-4 shrink-0" />
-                <div class="space-y-0.5">
+                <div class="min-w-0 flex-1 space-y-0.5">
                     <p>
                         {{ result.message }}
                         <span v-if="result.data?.status" class="font-medium">Estado SUNAT: {{ result.data.status }}.</span>
