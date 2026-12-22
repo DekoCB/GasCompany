@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableR
 import { usePermissions } from '@/composables/usePermissions';
 import { useServerTable } from '@/composables/useServerTable';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatDate, formatMoney } from '@/lib/format';
+import { formatDate, formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem, Paginated, TableFilters } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { Eye, Plus, Search } from 'lucide-vue-next';
@@ -25,6 +25,9 @@ interface SaleRow {
     payment_type: 'cash' | 'credit';
     status: 'completed' | 'annulled';
     total: string;
+    kilos: string;
+    paid: string | null;
+    balance: string | null;
 }
 
 const props = defineProps<{
@@ -81,25 +84,35 @@ const { state, sortBy, setFilter, goToPage } = useServerTable(() => route('sales
                         <SortableHead column="sales.sale_date" :sort="state.sort" :direction="state.direction" @sort="sortBy">Fecha</SortableHead>
                         <SortableHead column="customers.name" :sort="state.sort" :direction="state.direction" @sort="sortBy">Cliente</SortableHead>
                         <TableHead>Pago</TableHead>
+                        <TableHead class="text-right">Kilos</TableHead>
                         <SortableHead column="sales.total" :sort="state.sort" :direction="state.direction" class="text-right" @sort="sortBy"
                             >Total</SortableHead
                         >
+                        <TableHead class="text-right">Pagó</TableHead>
+                        <TableHead class="text-right">Saldo</TableHead>
                         <SortableHead column="sales.status" :sort="state.sort" :direction="state.direction" @sort="sortBy">Estado</SortableHead>
                         <TableHead class="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableEmpty v-if="sales.data.length === 0" :colspan="7" />
+                    <TableEmpty v-if="sales.data.length === 0" :colspan="10" />
                     <TableRow v-for="s in sales.data" :key="s.id">
-                        <TableCell class="tabular font-medium">{{ s.number }}</TableCell>
-                        <TableCell class="tabular text-muted-foreground">{{ formatDate(s.date) }}</TableCell>
+                        <TableCell class="tabular font-medium whitespace-nowrap">{{ s.number }}</TableCell>
+                        <TableCell class="tabular whitespace-nowrap text-muted-foreground">{{ formatDate(s.date) }}</TableCell>
                         <TableCell>{{ s.customer }}</TableCell>
                         <TableCell
                             ><Badge :variant="s.payment_type === 'credit' ? 'warning' : 'secondary'">{{
                                 s.payment_type === 'credit' ? 'Crédito' : 'Contado'
                             }}</Badge></TableCell
                         >
-                        <TableCell class="tabular text-right">{{ formatMoney(s.total) }}</TableCell>
+                        <TableCell class="tabular text-right whitespace-nowrap text-muted-foreground">{{ Number(s.kilos) > 0 ? `${formatQuantity(s.kilos)} kg` : '—' }}</TableCell>
+                        <TableCell class="tabular text-right whitespace-nowrap">{{ formatMoney(s.total) }}</TableCell>
+                        <TableCell class="tabular text-right whitespace-nowrap text-success dark:text-emerald-400">{{ s.paid === null ? '—' : formatMoney(s.paid) }}</TableCell>
+                        <TableCell
+                            class="tabular text-right whitespace-nowrap"
+                            :class="s.balance !== null && Number(s.balance) > 0 ? 'font-medium text-warning dark:text-amber-400' : 'text-muted-foreground'"
+                            >{{ s.balance === null ? '—' : Number(s.balance) > 0 ? formatMoney(s.balance) : 'Pagado' }}</TableCell
+                        >
                         <TableCell
                             ><Badge :variant="s.status === 'annulled' ? 'destructive' : 'success'">{{
                                 s.status === 'annulled' ? 'Anulada' : 'Vigente'

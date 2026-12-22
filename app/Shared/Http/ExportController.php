@@ -114,12 +114,12 @@ class ExportController extends Controller
 
             case 'ventas':
                 return [
-                    ['number' => 'Venta', 'date' => 'Fecha', 'customer' => 'Cliente', 'payment' => 'Pago', 'state' => 'Estado', 'total' => 'Total'],
-                    $map(DB::table('sales as s')->join('customers as c', 'c.id', '=', 's.customer_id')->orderByDesc('s.id')->select('s.*', 'c.name as customer'), fn ($r) => [
+                    ['number' => 'Venta', 'date' => 'Fecha', 'customer' => 'Cliente', 'payment' => 'Pago', 'state' => 'Estado', 'kilos' => 'Kilos', 'total' => 'Total'],
+                    $map(DB::table('sales as s')->join('customers as c', 'c.id', '=', 's.customer_id')->orderByDesc('s.id')->select('s.*', 'c.name as customer')->selectRaw('(select coalesce(sum(kilos), 0) from sale_items where sale_id = s.id) as kilos'), fn ($r) => [
                         'number' => $r->number, 'date' => $day($r->sale_date), 'customer' => $r->customer, 'payment' => $r->payment_type === 'credit' ? 'Crédito' : 'Contado',
-                        'state' => $r->status === 'annulled' ? 'Anulada' : 'Vigente', 'total' => $r->total,
+                        'state' => $r->status === 'annulled' ? 'Anulada' : 'Vigente', 'kilos' => (float) $r->kilos, 'total' => $r->total,
                     ]),
-                    ['total'],
+                    ['kilos', 'total'],
                 ];
 
             case 'compras':

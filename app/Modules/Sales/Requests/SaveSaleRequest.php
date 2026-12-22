@@ -25,6 +25,7 @@ class SaveSaleRequest extends FormRequest
         return [
             'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->where('is_active', true)],
             'warehouse_id' => ['required', 'integer', Rule::exists('warehouses', 'id')->where('is_active', true)],
+            'number' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9\-\/\.]+$/', Rule::unique('sales', 'number')],
             'sale_date' => ['required', 'date', 'before_or_equal:today'],
             'payment_type' => ['required', Rule::in(['cash', 'credit'])],
             'installments' => ['exclude_unless:payment_type,credit', 'required', 'integer', 'min:1', 'max:'.$maxInstallments],
@@ -44,7 +45,7 @@ class SaveSaleRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'customer_id' => 'cliente', 'warehouse_id' => 'almacén', 'sale_date' => 'fecha',
+            'number' => 'número de comprobante', 'customer_id' => 'cliente', 'warehouse_id' => 'almacén', 'sale_date' => 'fecha',
             'payment_type' => 'forma de pago', 'installments' => 'número de cuotas', 'interval_days' => 'días entre cuotas',
             'notes' => 'observaciones', 'items' => 'detalle', 'items.*.product_id' => 'producto',
             'items.*.quantity' => 'cantidad', 'items.*.unit_price' => 'precio unitario',
@@ -57,6 +58,8 @@ class SaveSaleRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'number.regex' => 'Usa solo letras, números, guion, barra o punto.',
+            'number.unique' => 'Ese número de comprobante ya está en uso.',
             'items.required' => 'Agrega al menos un producto.',
             'items.min' => 'Agrega al menos un producto.',
             'items.*.product_id.distinct' => 'Un producto no puede repetirse en la misma venta.',

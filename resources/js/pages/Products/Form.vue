@@ -24,6 +24,7 @@ interface EditableProduct {
     wholesale_price: string | null;
     is_inventoried: boolean;
     min_stock: string;
+    weight_kg: string | null;
 }
 
 const props = defineProps<{
@@ -48,10 +49,11 @@ const form = useForm({
     wholesale_price: props.product?.wholesale_price ?? '',
     is_inventoried: props.product?.is_inventoried ?? true,
     min_stock: props.product?.min_stock ?? '0',
+    weight_kg: props.product?.weight_kg ?? '',
 });
 
 const submit = () => {
-    const data = form.transform((d) => ({ ...d, category_id: d.category_id === '' ? null : d.category_id, wholesale_price: d.wholesale_price === '' ? null : d.wholesale_price }));
+    const data = form.transform((d) => ({ ...d, category_id: d.category_id === '' ? null : d.category_id, wholesale_price: d.wholesale_price === '' ? null : d.wholesale_price, weight_kg: d.weight_kg === '' ? null : d.weight_kg }));
     if (props.product) {
         data.put(route('products.update', { product: props.product.id }), { preserveScroll: true });
     } else {
@@ -108,10 +110,18 @@ const submit = () => {
                         </div>
                     </div>
 
-                    <div class="grid gap-2 sm:max-w-xs">
+                    <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="grid gap-2">
+                        <Label for="weight_kg">Peso por unidad (kg, opcional)</Label>
+                        <Input id="weight_kg" v-model="form.weight_kg" type="number" step="0.001" min="0" inputmode="decimal" placeholder="Ej. 10 para un balón de 10 kg" />
+                        <p class="text-xs text-muted-foreground">Se usa para calcular los kilos de cada venta y comprobante.</p>
+                        <InputError :message="form.errors.weight_kg" />
+                    </div>
+                    <div class="grid gap-2">
                         <Label for="wholesale_price">Precio mayorista (S/, opcional)</Label>
                         <Input id="wholesale_price" v-model="form.wholesale_price" type="number" step="0.01" min="0" inputmode="decimal" />
                         <InputError :message="form.errors.wholesale_price" />
+                    </div>
                     </div>
 
                     <div class="grid gap-2">

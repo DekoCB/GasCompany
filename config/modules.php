@@ -115,6 +115,17 @@ return [
             'order' => 60,
         ],
 
+        'orders' => [
+            'label' => 'Pedidos',
+            'group' => 'comercial',
+            'icon' => 'ClipboardList',
+            'route' => 'orders.index',
+            'folder' => 'Orders',
+            'enabled' => true,
+            'actions' => ['view', 'create', 'annul', 'charge'],
+            'order' => 65,
+        ],
+
         'containers' => [
             'label' => 'Balones prestados',
             'group' => 'comercial',

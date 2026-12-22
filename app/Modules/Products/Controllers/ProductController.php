@@ -46,6 +46,7 @@ class ProductController extends Controller
             'category' => $p->category?->name,
             'unit' => $p->unit->code,
             'sale_price' => $p->sale_price,
+            'weight_kg' => $p->weight_kg,
             'is_inventoried' => $p->is_inventoried,
             'is_active' => $p->is_active,
         ]);
@@ -81,7 +82,7 @@ class ProductController extends Controller
         return Inertia::render('Products/Form', [
             'product' => $product->only([
                 'id', 'sku', 'name', 'description', 'category_id', 'unit_id',
-                'sale_price', 'wholesale_price', 'is_inventoried', 'min_stock', 'is_active',
+                'sale_price', 'wholesale_price', 'is_inventoried', 'min_stock', 'is_active', 'weight_kg',
             ]),
             ...$this->options(),
         ]);

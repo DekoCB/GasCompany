@@ -1,5 +1,6 @@
 import {
     BarChart3,
+    ClipboardList,
     CreditCard,
     Cylinder,
     FileCheck,
@@ -28,6 +29,7 @@ import {
  */
 const icons: Record<string, LucideIcon> = {
     BarChart3,
+    ClipboardList,
     CreditCard,
     Cylinder,
     FileCheck,

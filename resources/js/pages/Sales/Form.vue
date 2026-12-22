@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
@@ -18,9 +18,10 @@ import { computed, watch } from 'vue';
 type Line = { product_id: string; quantity: string; unit_price: string };
 
 const props = defineProps<{
+    suggested_number: string;
     customers: { id: number; label: string; credit_limit: string; price_tier: string; outstanding: string }[];
     warehouses: { id: number; name: string }[];
-    products: { id: number; label: string; unit: string; price: string; wholesale_price: string | null; is_inventoried: boolean }[];
+    products: { id: number; label: string; unit: string; price: string; wholesale_price: string | null; is_inventoried: boolean; weight_kg: string | null }[];
     credit: { max_installments: number; default_interval_days: number; can_override: boolean };
 }>();
 
@@ -34,6 +35,7 @@ const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toIS
 const emptyLine = (): Line => ({ product_id: '', quantity: '1', unit_price: '' });
 
 const form = useForm({
+    number: props.suggested_number,
     customer_id: '',
     warehouse_id: String(props.warehouses[0]?.id ?? ''),
     sale_date: today,
@@ -75,6 +77,8 @@ const unitOf = (id: string) => props.products.find((p) => String(p.id) === id)?.
 /** Totales referenciales en pantalla; el servidor recalcula con precisión decimal. */
 const lineTotal = (l: Line) => (Number(l.quantity) || 0) * (Number(l.unit_price) || 0);
 const total = computed(() => form.items.reduce((s, l) => s + lineTotal(l), 0));
+const lineKilos = (l: Line) => (Number(l.quantity) || 0) * Number(props.products.find((p) => String(p.id) === l.product_id)?.weight_kg ?? 0);
+const totalKilos = computed(() => form.items.reduce((s, l) => s + lineKilos(l), 0));
 
 const projected = computed(() => (customer.value ? Number(customer.value.outstanding) + total.value : 0));
 const exceeds = computed(() => isCredit.value && !!customer.value && projected.value > Number(customer.value.credit_limit));
@@ -107,6 +111,13 @@ const submit = () => {
         <form class="max-w-5xl" @submit.prevent="submit">
             <Card>
                 <CardContent class="grid gap-5 pt-6">
+                    <div class="grid gap-2 sm:max-w-xs">
+                        <Label for="number">N.º de comprobante</Label>
+                        <Input id="number" v-model="form.number" maxlength="20" autocomplete="off" class="font-mono" />
+                        <p class="text-xs text-muted-foreground">Numeración interna sugerida; puedes editarla. Déjala vacía para usar la siguiente.</p>
+                        <InputError :message="form.errors.number" />
+                    </div>
+
                     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         <div class="grid gap-2 lg:col-span-2">
                             <Label for="customer_id">Cliente</Label>
@@ -232,7 +243,10 @@ const submit = () => {
                                 />
                                 <InputError :message="itemError(index, 'unit_price')" />
                             </div>
-                            <p class="tabular pt-2 text-right text-sm font-medium">{{ formatMoney(lineTotal(line)) }}</p>
+                            <p class="tabular pt-2 text-right text-sm font-medium">
+                                {{ formatMoney(lineTotal(line)) }}
+                                <span v-if="lineKilos(line) > 0" class="block text-xs font-normal text-muted-foreground">{{ formatQuantity(lineKilos(line)) }} kg</span>
+                            </p>
                             <Button
                                 type="button"
                                 variant="ghost"
@@ -246,7 +260,9 @@ const submit = () => {
                             </Button>
                         </div>
 
-                        <p class="tabular text-right text-base font-semibold">Total: {{ formatMoney(total) }}</p>
+                        <p class="tabular text-right text-base font-semibold">
+                            <span v-if="totalKilos > 0" class="mr-4 text-sm font-normal text-muted-foreground">{{ formatQuantity(totalKilos) }} kg</span>Total: {{ formatMoney(total) }}
+                        </p>
                     </div>
 
                     <div class="grid gap-2">

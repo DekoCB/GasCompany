@@ -8,12 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SaleItem extends Model
 {
-    protected $fillable = ['sale_id', 'product_id', 'quantity', 'unit_price', 'line_total'];
+    protected $fillable = ['sale_id', 'product_id', 'quantity', 'kilos', 'unit_price', 'line_total'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['quantity' => 'decimal:3', 'unit_price' => 'decimal:2', 'line_total' => 'decimal:2'];
+        return ['quantity' => 'decimal:3', 'kilos' => 'decimal:3', 'unit_price' => 'decimal:2', 'line_total' => 'decimal:2'];
     }
 
     /** @return BelongsTo<Product, $this> */

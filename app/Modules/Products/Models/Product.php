@@ -9,7 +9,7 @@ class Product extends Model
 {
     protected $fillable = [
         'sku', 'name', 'description', 'category_id', 'unit_id',
-        'sale_price', 'wholesale_price', 'is_inventoried', 'min_stock',
+        'sale_price', 'wholesale_price', 'is_inventoried', 'min_stock', 'weight_kg',
     ];
 
     /** @return array<string, string> */
@@ -19,6 +19,7 @@ class Product extends Model
             'sale_price' => 'decimal:2',
             'wholesale_price' => 'decimal:2',
             'min_stock' => 'decimal:3',
+            'weight_kg' => 'decimal:3',
             'is_inventoried' => 'boolean',
             'is_active' => 'boolean',
         ];

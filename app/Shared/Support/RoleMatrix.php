@@ -34,7 +34,7 @@ final class RoleMatrix
             // Todo; puede VER los roles pero solo el superadmin los configura.
             RoleName::Administrador => [
                 ...self::everything(
-                    ['view', 'create', 'edit', 'annul', 'approve', 'export', 'configure'],
+                    ['view', 'create', 'edit', 'annul', 'approve', 'export', 'configure', 'charge'],
                     except: ['roles'],
                 ),
                 'roles' => ['view'],
@@ -46,6 +46,7 @@ final class RoleMatrix
                 'products' => ['view'],
                 'inventory' => ['view'],
                 'sales' => ['view', 'create', 'edit', 'export'],
+                'orders' => ['view', 'create', 'annul'],
                 'containers' => ['view', 'create', 'export'],
                 'credits' => ['view'],
                 'account_statements' => ['view', 'export'],
@@ -55,6 +56,7 @@ final class RoleMatrix
             RoleName::Cajero => [
                 'customers' => ['view'],
                 'sales' => ['view'],
+                'orders' => ['view', 'charge', 'annul'],
                 'collections' => ['view', 'create'],
                 'cash_register' => ['view', 'create', 'edit'],
                 'containers' => ['view', 'create'],
@@ -62,6 +64,7 @@ final class RoleMatrix
 
             RoleName::EncargadoAlmacen => [
                 'products' => ['view'],
+                'orders' => ['view', 'create', 'annul'],
                 'purchases' => ['view'],
                 'inventory' => ['view', 'create', 'edit', 'export'],
                 'containers' => ['view', 'create', 'export'],

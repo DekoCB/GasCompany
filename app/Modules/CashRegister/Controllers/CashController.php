@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\CashRegister\Models\CashMovement;
 use App\Modules\CashRegister\Models\CashSession;
 use App\Modules\CashRegister\Services\CashService;
+use App\Modules\Orders\Models\Order;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class CashController extends Controller
 {
     public function __construct(private readonly CashService $cash) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $current = $this->cash->current();
 
@@ -30,7 +31,19 @@ class CashController extends Controller
                 'opening' => $s->opening_amount, 'expected' => $s->expected_amount, 'counted' => $s->counted_amount, 'difference' => $s->difference,
             ]);
 
+        // Pedidos armados por almacén que esperan cobro (se refrescan solos en la pantalla).
+        $pendingOrders = $request->user()?->can('orders.charge')
+            ? Order::query()->where('status', Order::PENDING)->with(['customer:id,name', 'creator:id,name', 'items.product:id,name,weight_kg'])->oldest('id')->limit(50)->get()
+                ->map(fn (Order $o) => [
+                    'id' => $o->id, 'number' => $o->number, 'customer' => $o->customer->name, 'creator' => $o->creator?->name,
+                    'total' => $o->total, 'created_at' => $o->created_at->toIso8601String(),
+                    'kilos' => number_format((float) $o->items->sum(fn ($i) => (float) $i->quantity * (float) ($i->product->weight_kg ?? 0)), 3, '.', ''),
+                    'summary' => $o->items->map(fn ($i) => rtrim(rtrim((string) $i->quantity, '0'), '.').' × '.$i->product->name)->implode(' · '),
+                ])->values()
+            : null;
+
         return Inertia::render('Cash/Index', [
+            'pending_orders' => $pendingOrders,
             'current' => $current ? [
                 'id' => $current->id,
                 'opened_at' => $current->opened_at->toIso8601String(),

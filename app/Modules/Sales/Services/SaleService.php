@@ -67,14 +67,14 @@ class SaleService
                 'payment_type' => $data['payment_type'],
                 'notes' => $data['notes'] ?? null,
             ]);
+            $number = isset($data['number']) && trim((string) $data['number']) !== '' ? trim((string) $data['number']) : self::nextNumber();
             $sale->forceFill([
-                'number' => 'TMP-'.Str::random(12),
+                'number' => $number,
                 'status' => Sale::COMPLETED,
                 'total' => $total,
                 'limit_override' => $overridden,
                 'created_by' => $actor->id,
             ])->save();
-            $sale->forceFill(['number' => sprintf('V-%06d', $sale->id)])->save();
 
             foreach ($items as $item) {
                 $sale->items()->create($item);
@@ -141,6 +141,32 @@ class SaleService
         });
     }
 
+    /** Siguiente número interno sugerido: V-000001, V-000002… (ignora los números escritos a mano). */
+    public static function nextNumber(): string
+    {
+        $last = (int) DB::table('sales')->whereRaw("number REGEXP '^V-[0-9]+$'")->selectRaw('MAX(CAST(SUBSTRING(number, 3) AS UNSIGNED)) as n')->value('n');
+
+        return sprintf('V-%06d', $last + 1);
+    }
+
+    /** Cambia el número interno del comprobante (queda en auditoría). */
+    public function renumber(Sale $sale, string $number, User $actor): Sale
+    {
+        $number = trim($number);
+        if ($number === '' || strlen($number) > 20) {
+            throw new DomainException('El número de comprobante debe tener entre 1 y 20 caracteres.');
+        }
+        if (Sale::query()->where('number', $number)->where('id', '!=', $sale->id)->exists()) {
+            throw new DomainException("El número {$number} ya está en uso.");
+        }
+
+        $old = $sale->number;
+        $sale->forceFill(['number' => $number])->save();
+        $this->audit->log('sale.renumbered', "Venta {$old} renumerada como {$number}", $sale, ['from' => $old, 'to' => $number], $actor);
+
+        return $sale;
+    }
+
     /** Saldo pendiente de cobro del cliente en ventas a crédito vigentes. */
     public static function outstandingBalance(int $customerId): string
     {
@@ -160,13 +186,16 @@ class SaleService
      */
     private function priceItems(array $items): array
     {
-        return array_map(function (array $item): array {
+        $weights = Product::query()->whereIn('id', array_column($items, 'product_id'))->pluck('weight_kg', 'id');
+
+        return array_map(function (array $item) use ($weights): array {
             $quantity = (string) $item['quantity'];
             $price = (string) $item['unit_price'];
 
             return [
                 'product_id' => (int) $item['product_id'],
                 'quantity' => $quantity,
+                'kilos' => bcmul($quantity, (string) ($weights[(int) $item['product_id']] ?? '0'), 3),
                 'unit_price' => $price,
                 // Redondeo comercial (mitad hacia arriba) a 2 decimales.
                 'line_total' => bcadd(bcmul($quantity, $price, 6), '0.005', 2),

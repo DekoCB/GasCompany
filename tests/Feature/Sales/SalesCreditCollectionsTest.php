@@ -83,7 +83,7 @@ class SalesCreditCollectionsTest extends TestCase
         ]))->assertRedirect();
 
         $sale = Sale::firstOrFail();
-        $this->assertSame(sprintf('V-%06d', $sale->id), $sale->number);
+        $this->assertSame('V-000001', $sale->number);
         $this->assertSame('25.75', (string) $sale->total);
         $this->assertSame('47.500', $this->stock());
         $this->assertSame(0, Installment::count());

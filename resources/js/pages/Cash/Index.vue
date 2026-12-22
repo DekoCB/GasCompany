@@ -11,11 +11,11 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatDateTime, formatMoney } from '@/lib/format';
+import { formatDateTime, formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/vue3';
-import { Ban } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Ban, ClipboardList, Eye, HandCoins } from 'lucide-vue-next';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 interface Movement {
     id: number;
@@ -25,6 +25,16 @@ interface Movement {
     status: 'active' | 'annulled';
     time: string;
 }
+interface PendingOrder {
+    id: number;
+    number: string;
+    customer: string;
+    creator: string | null;
+    total: string;
+    kilos: string;
+    created_at: string;
+    summary: string;
+}
 interface Summary {
     opening: string;
     cash_sales: string;
@@ -33,12 +43,25 @@ interface Summary {
     expense: string;
     expected: string;
 }
-defineProps<{
+const props = defineProps<{
+    pending_orders: PendingOrder[] | null;
     current: { id: number; opened_at: string; summary: Summary; movements: Movement[] } | null;
     history: { id: number; opened_at: string; closed_at: string | null; opening: string; expected: string; counted: string; difference: string }[];
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Caja', href: '/caja' }];
+
+// Los pedidos que arma almacén aparecen aquí solos: se consulta cada 10 segundos.
+let timer: ReturnType<typeof setInterval>;
+onMounted(() => {
+    if (props.pending_orders !== null) {
+        timer = setInterval(() => router.reload({ only: ['pending_orders'] }), 10000);
+    }
+});
+onBeforeUnmount(() => clearInterval(timer));
+const charging = ref<number | null>(null);
+const chargeOrder = (order: PendingOrder) =>
+    router.post(route('orders.charge', { order: order.id }), {}, { onStart: () => (charging.value = order.id), onFinish: () => (charging.value = null) });
 const { can } = usePermissions();
 
 const openForm = useForm({ opening_amount: '0.00' });
@@ -76,6 +99,40 @@ const closeDialog = (open: boolean) => {
             title="Caja"
             description="Turno de caja único. El efectivo esperado suma ventas al contado y cobranzas en efectivo del turno más los ingresos y egresos manuales."
         />
+
+        <!-- Pedidos por cobrar -->
+        <Card v-if="pending_orders !== null">
+            <CardHeader class="flex-row items-center justify-between space-y-0">
+                <CardTitle class="flex items-center gap-2 text-base">
+                    <ClipboardList class="size-4 text-primary" /> Pedidos por cobrar
+                    <Badge :variant="pending_orders.length > 0 ? 'warning' : 'secondary'">{{ pending_orders.length }}</Badge>
+                </CardTitle>
+                <p v-if="!current && pending_orders.length > 0" class="text-xs text-muted-foreground">Abre la caja para poder cobrarlos.</p>
+            </CardHeader>
+            <p v-if="pending_orders.length === 0" class="px-6 pb-6 text-sm text-muted-foreground">No hay pedidos esperando cobro. Cuando almacén envíe uno aparecerá aquí.</p>
+            <ul v-else class="divide-y">
+                <li v-for="o in pending_orders" :key="o.id" class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center">
+                    <div class="min-w-0 flex-1">
+                        <p class="flex flex-wrap items-center gap-x-3 text-sm">
+                            <span class="tabular font-semibold">{{ o.number }}</span>
+                            <span class="font-medium">{{ o.customer }}</span>
+                            <span class="text-xs text-muted-foreground">{{ formatDateTime(o.created_at) }}<template v-if="o.creator"> · {{ o.creator }}</template></span>
+                        </p>
+                        <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ o.summary }}</p>
+                    </div>
+                    <div class="tabular text-right">
+                        <p class="text-lg font-semibold">{{ formatMoney(o.total) }}</p>
+                        <p v-if="Number(o.kilos) > 0" class="text-xs text-muted-foreground">{{ formatQuantity(o.kilos) }} kg</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <Button variant="ghost" size="icon" as-child :title="`Ver ${o.number}`">
+                            <Link :href="route('orders.show', { order: o.id })"><Eye /></Link>
+                        </Button>
+                        <Button :disabled="!current || charging === o.id" @click="chargeOrder(o)"><HandCoins /> Cobrar</Button>
+                    </div>
+                </li>
+            </ul>
+        </Card>
 
         <!-- Sin turno abierto -->
         <Card v-if="!current">

@@ -16,6 +16,7 @@ enum PermissionAction: string
     case Approve = 'approve';
     case Export = 'export';
     case Configure = 'configure';
+    case Charge = 'charge';
 
     public function label(): string
     {
@@ -27,6 +28,7 @@ enum PermissionAction: string
             self::Approve => 'Aprobar',
             self::Export => 'Exportar',
             self::Configure => 'Configurar',
+            self::Charge => 'Cobrar',
         };
     }
 }
