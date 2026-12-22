@@ -32,7 +32,7 @@ export function useServerTable<T extends TableFilters & Extra>(url: () => string
             preserveState: true,
             preserveScroll: true,
             replace: true,
-            only,
+            only: only ?? [],
         });
     };
 

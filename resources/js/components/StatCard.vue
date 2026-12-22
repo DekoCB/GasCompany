@@ -35,7 +35,7 @@ const t = computed(() => tones[props.alert ? 'red' : props.tone]);
                 <p class="tech-label flex items-center gap-1.5 text-muted-foreground">
                     <span class="pulse-dot" :class="t.dot" />{{ label }}
                 </p>
-                <p class="tabular font-display mt-2.5 text-[1.65rem] leading-none font-semibold tracking-tight" :class="alert ? 'text-destructive' : ''">{{ value }}</p>
+                <p class="tabular font-display mt-2.5 text-[1.5rem] leading-none font-semibold tracking-tight whitespace-nowrap" :class="alert ? 'text-destructive' : ''">{{ value }}</p>
                 <slot>
                     <p v-if="hint" class="tabular mt-1.5 font-mono text-[11px] text-muted-foreground">{{ hint }}</p>
                 </slot>

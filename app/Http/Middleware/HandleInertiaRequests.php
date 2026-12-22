@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Shared\Enums\RoleName;
 use App\Shared\Support\ModuleRegistry;
+use App\Models\SystemParameter;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -52,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                         : $user->getAllPermissions()->pluck('name')->values())
                     : [],
             ],
+            'currency' => fn () => ['usd_rate' => (float) SystemParameter::value('currency.usd_rate', 3.75)],
             'navigation' => fn () => $user ? ModuleRegistry::navigationFor($user) : [],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

@@ -37,10 +37,10 @@ use RuntimeException;
  */
 class DemoDataSeeder extends Seeder
 {
-    private User $admin;
+    protected User $admin;
 
     /** @var array<string, Product> */
-    private array $products = [];
+    protected array $products = [];
 
     public function run(): void
     {
@@ -364,7 +364,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /** @param array<string, array{0: int, 1: float|int}> $lines */
-    private function buy(PurchaseService $service, int $warehouse, CarbonImmutable $day, array $lines, int $supplierIndex, int $creditDays = 0): void
+    protected function buy(PurchaseService $service, int $warehouse, CarbonImmutable $day, array $lines, int $supplierIndex, int $creditDays = 0): void
     {
         $supplier = Supplier::query()->orderBy('id')->skip($supplierIndex)->value('id');
         $purchase = $service->create([
@@ -377,7 +377,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /** @return list<array{product_id: int, quantity: int, unit_price: float}> */
-    private function basket(Customer $customer, int $warehouse): array
+    protected function basket(Customer $customer, int $warehouse): array
     {
         $isBusiness = $customer->document_type === 'ruc';
         $pool = $isBusiness
@@ -405,7 +405,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /** RUC ficticio con dígito verificador válido. */
-    private function ruc(int $seed): string
+    protected function ruc(int $seed): string
     {
         $base = '20'.str_pad((string) $seed, 8, '6', STR_PAD_LEFT);
         $sum = 0;

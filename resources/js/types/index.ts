@@ -56,6 +56,7 @@ export interface SharedData {
     auth: Auth;
     navigation: NavGroup[];
     flash: Flash;
+    currency: { usd_rate: number };
     ziggy: {
         location: string;
         url: string;

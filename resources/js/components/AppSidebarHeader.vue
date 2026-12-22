@@ -3,6 +3,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItemType } from '@/types';
+import { currency, setCurrency, usdRate } from '@/composables/useCurrency';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 withDefaults(
@@ -50,6 +51,19 @@ const today = raw.charAt(0).toUpperCase() + raw.slice(1);
             </template>
         </div>
         <div class="ml-auto flex items-center gap-3">
+            <div class="inline-flex items-center rounded-full border border-border/70 bg-card/60 p-0.5 font-mono text-xs" role="group" :title="`Moneda de visualización · 1 US$ = S/ ${usdRate.toFixed(2)}`">
+                <button
+                    v-for="opt in [{ code: 'PEN', label: 'S/' }, { code: 'USD', label: 'US$' }] as const"
+                    :key="opt.code"
+                    type="button"
+                    class="rounded-full px-2.5 py-1 font-medium transition-colors"
+                    :class="currency === opt.code ? 'bg-primary text-primary-foreground shadow-[0_0_14px_-3px_hsl(var(--primary))]' : 'text-muted-foreground hover:text-foreground'"
+                    :aria-pressed="currency === opt.code"
+                    @click="setCurrency(opt.code)"
+                >
+                    {{ opt.label }}
+                </button>
+            </div>
             <span class="tech-label hidden items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-600 md:inline-flex dark:text-emerald-400"><span class="pulse-dot" />En línea</span>
             <span class="hidden items-center gap-2 rounded-full border border-border/70 bg-card/60 px-3 py-1 font-mono text-xs text-muted-foreground md:inline-flex">{{ today }} <span class="text-foreground tabular-nums">{{ clock }}</span></span>
             <ThemeToggle />

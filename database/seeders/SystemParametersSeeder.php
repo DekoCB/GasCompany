@@ -25,6 +25,14 @@ class SystemParametersSeeder extends Seeder
                 'description' => 'Porcentaje de IGV de referencia; se aplicará al activar la facturación.',
             ],
             [
+                'key' => 'currency.usd_rate',
+                'group' => 'Moneda',
+                'type' => 'decimal',
+                'value' => '3.75',
+                'label' => 'Tipo de cambio (soles por dólar)',
+                'description' => 'Se usa para mostrar los precios en dólares cuando se cambia la moneda en la barra superior. Los montos se registran siempre en soles.',
+            ],
+            [
                 'key' => 'inventory.allow_negative_stock',
                 'group' => 'Inventario',
                 'type' => 'boolean',
