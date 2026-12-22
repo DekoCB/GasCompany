@@ -16,8 +16,8 @@ use Throwable;
  * Consulta de DNI (RENIEC) y RUC (SUNAT).
  *
  * Primero revisa si el documento ya está registrado como cliente o proveedor. Después
- * consulta un servicio externo compatible con apis.net.pe / decolecta (configurable con
- * DOCUMENT_LOOKUP_URL y DOCUMENT_LOOKUP_TOKEN). Sin token, solo valida el número.
+ * consulta apis.net.pe: con token usa la API v2 (más cupo) y sin token el servicio público v1
+ * (gratuito, con límite de uso), igual que el proyecto Kyrios. Si el token falla, cae al público.
  */
 final class DocumentLookupService
 {
@@ -38,13 +38,17 @@ final class DocumentLookupService
 
         $existing = $this->existing($number);
 
-        $token = (string) config('services.document_lookup.token');
-        if ($token === '') {
-            return $this->result(false, 'not_configured', 'La consulta automática aún no está activada. Completa los datos manualmente.', $existing);
-        }
-
+        $key = "document-lookup:{$type}:{$number}";
         try {
-            $data = Cache::remember("document-lookup:{$type}:{$number}", now()->addDay(), fn () => $this->fetch($docType, $number, $token));
+            $data = Cache::get($key);
+            if ($data === null) {
+                $data = $this->fetch($docType, $number);
+                if ($data !== null) {
+                    Cache::put($key, $data, now()->addDays(7));
+                }
+            }
+        } catch (RateLimited) {
+            return $this->result(false, 'rate_limited', 'Se alcanzó el límite de consultas gratuitas. Espera un momento o completa los datos manualmente.', $existing);
         } catch (Throwable $e) {
             report($e);
 
@@ -72,20 +76,46 @@ final class DocumentLookupService
     }
 
     /** @return array<string, string|null>|null */
-    private function fetch(DocumentType $type, string $number, string $token): ?array
+    private function fetch(DocumentType $type, string $number): ?array
     {
-        $base = rtrim((string) config('services.document_lookup.url'), '/');
-        $path = $type === DocumentType::Dni ? 'reniec/dni' : 'sunat/ruc';
+        $token = (string) config('services.document_lookup.token');
+        $path = $type === DocumentType::Dni ? 'dni' : 'ruc';
 
-        $response = Http::withToken($token)->acceptJson()->timeout(8)->retry(1, 300, throw: false)
-            ->get("{$base}/{$path}", ['numero' => $number]);
+        if ($token !== '') {
+            $v2 = rtrim((string) config('services.document_lookup.url'), '/').'/'.($type === DocumentType::Dni ? 'reniec/dni' : 'sunat/ruc');
+            try {
+                $response = Http::withToken($token)->acceptJson()->timeout(8)->get($v2, ['numero' => $number]);
+                if ($response->successful()) {
+                    return $this->map($type, $response->json() ?? []);
+                }
+                if ($response->status() === 404) {
+                    return null;
+                }
+            } catch (Throwable) {
+                // cae al servicio público
+            }
+        }
+
+        $public = rtrim((string) config('services.document_lookup.public_url'), '/')."/{$path}";
+        $response = Http::acceptJson()->timeout(10)->get($public, ['numero' => $number]);
 
         if (in_array($response->status(), [404, 422], true)) {
             return null;
         }
+        if ($response->status() === 429) {
+            throw new RateLimited;
+        }
         $response->throw();
-        $json = $response->json() ?? [];
 
+        return $this->map($type, $response->json() ?? []);
+    }
+
+    /**
+     * @param  array<string, mixed>  $json
+     * @return array<string, string|null>|null
+     */
+    private function map(DocumentType $type, array $json): ?array
+    {
         if ($type === DocumentType::Dni) {
             $name = trim(implode(' ', array_filter([
                 $json['nombres'] ?? null,
@@ -93,7 +123,7 @@ final class DocumentLookupService
                 $json['apellidoMaterno'] ?? $json['apellido_materno'] ?? null,
             ])));
             if ($name === '') {
-                $name = trim((string) ($json['nombreCompleto'] ?? $json['full_name'] ?? ''));
+                $name = trim((string) ($json['nombre'] ?? $json['nombreCompleto'] ?? $json['full_name'] ?? ''));
             }
 
             return $name === '' ? null : ['name' => $this->title($name), 'trade_name' => null, 'address' => null, 'status' => null];
@@ -103,17 +133,18 @@ final class DocumentLookupService
         if ($name === '') {
             return null;
         }
-        $address = trim(implode(', ', array_filter([
-            $json['direccion'] ?? null,
-            $json['distrito'] ?? null,
-            $json['provincia'] ?? null,
-            $json['departamento'] ?? null,
-        ])));
-        $status = trim(implode(' / ', array_filter([$json['estado'] ?? null, $json['condicion'] ?? null])));
+        $clean = fn ($v) => is_string($v) && trim($v) !== '' && trim($v) !== '-' ? trim($v) : null;
+        $address = implode(', ', array_filter([
+            $clean($json['direccion'] ?? null),
+            $clean($json['distrito'] ?? null),
+            $clean($json['provincia'] ?? null),
+            $clean($json['departamento'] ?? null),
+        ]));
+        $status = implode(' / ', array_filter([$clean($json['estado'] ?? null), $clean($json['condicion'] ?? null)]));
 
         return [
             'name' => $name,
-            'trade_name' => ($json['nombreComercial'] ?? $json['nombre_comercial'] ?? null) ?: null,
+            'trade_name' => $clean($json['nombreComercial'] ?? $json['nombre_comercial'] ?? null),
             'address' => $address !== '' ? $address : null,
             'status' => $status !== '' ? $status : null,
         ];
@@ -134,3 +165,6 @@ final class DocumentLookupService
         return compact('ok', 'code', 'message', 'existing', 'data');
     }
 }
+
+/** El servicio respondió 429: se agotó el cupo gratuito. */
+final class RateLimited extends \RuntimeException {}
