@@ -76,11 +76,11 @@ const hasKpis = computed(() => Object.keys(props.kpis).length > 0);
         <Card v-if="kpis.sales">
             <CardHeader><CardTitle>Ventas de los últimos 30 días</CardTitle></CardHeader>
             <CardContent>
-                <ul class="flex h-48 items-end gap-1" aria-label="Ventas por día">
+                <ul class="flex h-48 items-end gap-1 border-b border-border/60 [background-image:repeating-linear-gradient(to_top,transparent_0,transparent_calc(25%-1px),hsl(var(--border)/0.5)_calc(25%-1px),hsl(var(--border)/0.5)_25%)]" aria-label="Ventas por día">
                     <li v-for="(d, i) in kpis.sales.series" :key="d.date" class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                         <div
-                            class="w-full rounded-t-md bg-gradient-to-t from-primary to-sky-400 transition-opacity hover:opacity-70"
-                            :style="{ height: `${Math.max(1, (Number(d.total) / maxSale) * 100)}%` }"
+                            class="w-full origin-bottom rounded-t-sm border-t-2 border-cyan-300 bg-gradient-to-t from-primary/70 to-cyan-400/90 shadow-[0_0_14px_hsl(190_95%_55%/0.35)] transition-all hover:brightness-125"
+                            :style="{ height: `${Math.max(1, (Number(d.total) / maxSale) * 100)}%`, animation: `grow-y 0.7s ${i * 18}ms cubic-bezier(0.2,0.7,0.2,1) both` }"
                             :title="`${formatDate(d.date)}: ${formatMoney(d.total)}`"
                         />
                         <span class="h-3 text-[10px] whitespace-nowrap text-muted-foreground">{{ i % 5 === 4 ? formatDate(d.date).slice(0, 6) : '' }}</span>

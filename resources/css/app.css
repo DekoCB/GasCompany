@@ -23,6 +23,9 @@
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
+    --font-display: 'Space Grotesk', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -170,18 +173,25 @@
         @apply bg-background text-foreground antialiased;
     }
 
-    /* Superficie de la aplicación: el mismo ambiente de la pantalla de acceso (brillo azul y naranja). */
+    /* Superficie de la aplicación: plano técnico (cuadrícula fina) con brillos azul, cian y naranja. */
     .app-surface {
         background-color: hsl(var(--background));
         background-image:
-            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.1), transparent 65%),
-            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.07), transparent 65%);
+            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.12), transparent 65%),
+            radial-gradient(600px 380px at 40% -10%, hsl(190 95% 50% / 0.07), transparent 65%),
+            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.07), transparent 65%),
+            linear-gradient(hsl(var(--primary) / 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, hsl(var(--primary) / 0.045) 1px, transparent 1px);
+        background-size: auto, auto, auto, 36px 36px, 36px 36px;
         background-attachment: local;
     }
     .dark .app-surface {
         background-image:
-            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.16), transparent 65%),
-            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.08), transparent 65%);
+            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.2), transparent 65%),
+            radial-gradient(600px 380px at 40% -10%, hsl(190 95% 50% / 0.1), transparent 65%),
+            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.09), transparent 65%),
+            linear-gradient(hsl(210 100% 70% / 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, hsl(210 100% 70% / 0.045) 1px, transparent 1px);
     }
 
     /* Barra lateral: degradado marino con brillos azul y naranja. */
@@ -248,6 +258,15 @@
         background-clip: content-box;
     }
 
+    [data-sidebar='group-label'] {
+        font-family: var(--font-mono);
+    }
+    [data-sidebar='group-label']::before {
+        content: '//';
+        margin-right: 0.4rem;
+        color: hsl(190 95% 60% / 0.8);
+    }
+
     ::selection {
         background: hsl(var(--primary) / 0.25);
     }
@@ -271,6 +290,16 @@
         }
     }
 
+    /* Tipografía técnica: títulos con Space Grotesk, datos y etiquetas en monoespaciada. */
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+    }
+    .font-display {
+        font-family: var(--font-display);
+    }
+
     /* Números alineados en tablas y montos. */
     .tabular {
         font-variant-numeric: tabular-nums;
@@ -281,5 +310,127 @@
 @layer utilities {
     .dark .text-destructive {
         color: hsl(0 91% 71%);
+    }
+}
+
+
+@layer components {
+    /* Tarjeta tecnológica: borde degradado luminoso y esquinas de mira. */
+    .tech-card {
+        position: relative;
+        isolation: isolate;
+    }
+    .tech-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        padding: 1px;
+        background: linear-gradient(135deg, hsl(var(--primary) / 0.7), transparent 32%, transparent 68%, hsl(24 95% 55% / 0.5));
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.55;
+        transition: opacity 0.3s;
+    }
+    .tech-card:hover::before {
+        opacity: 1;
+    }
+    .tech-card::after {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        z-index: 1;
+        pointer-events: none;
+        --c: hsl(190 95% 55% / 0.65);
+        background:
+            linear-gradient(var(--c), var(--c)) top left / 9px 1px no-repeat,
+            linear-gradient(var(--c), var(--c)) top left / 1px 9px no-repeat,
+            linear-gradient(var(--c), var(--c)) bottom right / 9px 1px no-repeat,
+            linear-gradient(var(--c), var(--c)) bottom right / 1px 9px no-repeat;
+        opacity: 0.55;
+    }
+
+    /* Aparición escalonada de bloques. */
+    .reveal {
+        animation: reveal 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .reveal:nth-child(2) { animation-delay: 60ms; }
+    .reveal:nth-child(3) { animation-delay: 120ms; }
+    .reveal:nth-child(4) { animation-delay: 180ms; }
+    .reveal:nth-child(5) { animation-delay: 240ms; }
+    .reveal:nth-child(6) { animation-delay: 300ms; }
+
+    /* Punto de estado que late. */
+    .pulse-dot {
+        position: relative;
+        display: inline-block;
+        size: 0.5rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background: currentColor;
+    }
+    .pulse-dot::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: currentColor;
+        animation: ping-soft 1.8s ease-out infinite;
+    }
+
+    /* Etiqueta técnica en monoespaciada. */
+    .tech-label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+@keyframes ping-soft {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    80%,
+    100% {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+@keyframes scan {
+    0% {
+        transform: translateX(-120%);
+    }
+    100% {
+        transform: translateX(420%);
+    }
+}
+@keyframes grow-x {
+    from {
+        transform: scaleX(0);
+    }
+}
+@keyframes grow-y {
+    from {
+        transform: scaleY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .pulse-dot::after {
+        animation: none !important;
     }
 }

@@ -32,12 +32,19 @@ const Icon = computed(() => (current.value ? resolveIcon(current.value.icon) : n
 </script>
 
 <template>
-    <header class="hero relative isolate overflow-hidden rounded-2xl text-white shadow-[0_18px_40px_-22px_rgba(16,40,110,0.75)] ring-1 ring-white/10" :class="props.variant === 'welcome' ? 'px-6 py-8 md:px-9 md:py-10' : 'px-5 py-5 md:px-7 md:py-6'">
+    <header class="hero reveal relative isolate overflow-hidden rounded-2xl text-white shadow-[0_18px_40px_-22px_rgba(16,40,110,0.75)] ring-1 ring-white/10" :class="props.variant === 'welcome' ? 'px-6 py-8 md:px-9 md:py-10' : 'px-5 py-5 md:px-7 md:py-6'">
         <!-- fondo: degradado de marca, brillos y trama -->
         <div class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(120deg,#0c1b40_0%,#14337c_52%,#1c5fd6_100%)] dark:bg-[linear-gradient(120deg,#070d1f_0%,#0e1d46_52%,#16358a_100%)]" />
         <div class="pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full bg-orange-500/30 blur-3xl" />
         <div class="pointer-events-none absolute -bottom-28 left-1/3 -z-10 size-72 rounded-full bg-sky-400/20 blur-3xl" />
         <div class="pointer-events-none absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:34px_34px] [mask-image:linear-gradient(90deg,transparent,#000_70%)]" />
+
+        <!-- haz de escaneo y marcas de esquina -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px overflow-hidden">
+            <div class="h-px w-1/4 bg-gradient-to-r from-transparent via-cyan-300 to-transparent" style="animation: scan 5s linear infinite" />
+        </div>
+        <div class="pointer-events-none absolute top-3 left-3 size-3 border-t border-l border-cyan-300/60" />
+        <div class="pointer-events-none absolute right-3 bottom-3 size-3 border-r border-b border-cyan-300/60" />
 
         <!-- silueta de la estación -->
         <svg class="pointer-events-none absolute right-4 bottom-0 -z-10 hidden h-[88%] w-auto text-white/[0.09] md:block" viewBox="0 0 420 200" fill="currentColor" aria-hidden="true">
@@ -59,7 +66,8 @@ const Icon = computed(() => (current.value ? resolveIcon(current.value.icon) : n
                     <component :is="Icon" class="size-6 text-white" />
                 </div>
                 <div class="min-w-0 space-y-1">
-                    <p v-if="current && props.variant === 'page'" class="text-[11px] font-semibold tracking-[0.18em] text-sky-200/80 uppercase">{{ current.group }}</p>
+                    <p v-if="current && props.variant === 'page'" class="tech-label flex items-center gap-2 text-cyan-200/90"><span class="pulse-dot text-cyan-300" />{{ current.group }}</p>
+                    <p v-else-if="props.variant === 'welcome'" class="tech-label flex items-center gap-2 text-cyan-200/90"><span class="pulse-dot text-emerald-400" />Sistema en línea · Panel de control</p>
                     <h1 class="font-semibold tracking-tight text-balance" :class="props.variant === 'welcome' ? 'text-3xl md:text-4xl' : 'text-2xl md:text-[1.7rem]'">{{ props.title }}</h1>
                     <p v-if="description" class="max-w-2xl text-sm text-blue-100/80">{{ description }}</p>
                 </div>

@@ -6,7 +6,7 @@ const props = defineProps<{ class?: HTMLAttributes['class'] }>();
 </script>
 
 <template>
-    <th :class="cn('h-11 px-4 text-left align-middle text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase', props.class)">
+    <th :class="cn('h-11 px-4 text-left align-middle font-mono text-[10.5px] font-medium tracking-[0.14em] text-muted-foreground uppercase', props.class)">
         <slot />
     </th>
 </template>
