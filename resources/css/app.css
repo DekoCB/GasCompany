@@ -170,6 +170,34 @@
         @apply bg-background text-foreground antialiased;
     }
 
+    /* Superficie de la aplicación: el mismo ambiente de la pantalla de acceso (brillo azul y naranja). */
+    .app-surface {
+        background-color: hsl(var(--background));
+        background-image:
+            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.1), transparent 65%),
+            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.07), transparent 65%);
+        background-attachment: local;
+    }
+    .dark .app-surface {
+        background-image:
+            radial-gradient(900px 480px at 92% -8%, hsl(var(--primary) / 0.16), transparent 65%),
+            radial-gradient(700px 420px at -6% 108%, hsl(24 95% 55% / 0.08), transparent 65%);
+    }
+
+    /* Barra lateral: degradado marino con brillos azul y naranja. */
+    [data-sidebar='sidebar'] {
+        background-image:
+            radial-gradient(360px 260px at 100% 0%, hsl(217 91% 60% / 0.22), transparent 70%),
+            radial-gradient(420px 280px at 0% 100%, hsl(24 95% 55% / 0.16), transparent 70%),
+            linear-gradient(180deg, hsl(218 54% 21%), hsl(222 58% 12%));
+    }
+    .dark [data-sidebar='sidebar'] {
+        background-image:
+            radial-gradient(360px 260px at 100% 0%, hsl(217 91% 60% / 0.14), transparent 70%),
+            radial-gradient(420px 280px at 0% 100%, hsl(24 95% 55% / 0.1), transparent 70%),
+            linear-gradient(180deg, hsl(222 47% 9%), hsl(224 52% 5%));
+    }
+
     /* Controles nativos (fechas, selects, autofill) siguen el tema. */
     :root {
         color-scheme: light;

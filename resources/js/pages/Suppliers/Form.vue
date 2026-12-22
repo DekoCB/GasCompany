@@ -59,7 +59,7 @@ const submit = () => {
         <form class="max-w-3xl" @submit.prevent="submit">
             <Card>
                 <CardContent class="grid gap-5 pt-6">
-                    <PartyFields v-model:form="form" :document-types="documentTypes" />
+                    <PartyFields v-model:form="form" :document-types="documentTypes" :auto-lookup="!isEdit" />
 
                     <div class="flex items-center gap-3">
                         <Button type="submit" :disabled="form.processing">

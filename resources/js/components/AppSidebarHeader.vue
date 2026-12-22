@@ -10,12 +10,13 @@ withDefaults(
     }>(),
     { breadcrumbs: () => [] },
 );
+
+const raw = new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+const today = raw.charAt(0).toUpperCase() + raw.slice(1);
 </script>
 
 <template>
-    <header
-        class="flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/70 px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4"
-    >
+    <header class="flex h-14 shrink-0 items-center gap-2 border-b border-border/60 bg-background/60 px-4 backdrop-blur-xl md:px-6">
         <div class="flex items-center gap-2">
             <SidebarTrigger class="-ml-1" />
             <template v-if="breadcrumbs.length > 0">
@@ -24,7 +25,7 @@ withDefaults(
                         <template v-for="(item, index) in breadcrumbs" :key="index">
                             <BreadcrumbItem>
                                 <template v-if="index === breadcrumbs.length - 1">
-                                    <BreadcrumbPage>{{ item.title }}</BreadcrumbPage>
+                                    <BreadcrumbPage class="font-medium">{{ item.title }}</BreadcrumbPage>
                                 </template>
                                 <template v-else>
                                     <BreadcrumbLink :href="item.href">
@@ -38,6 +39,9 @@ withDefaults(
                 </Breadcrumb>
             </template>
         </div>
-        <ThemeToggle class="ml-auto" />
+        <div class="ml-auto flex items-center gap-3">
+            <span class="hidden rounded-full border border-border/70 bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground md:inline">{{ today }}</span>
+            <ThemeToggle />
+        </div>
     </header>
 </template>

@@ -16,7 +16,7 @@ const user = page.props.auth.user as User;
         <SidebarMenuItem>
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
-                    <SidebarMenuButton size="lg" class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+                    <SidebarMenuButton size="lg" class="bg-white/[0.06] ring-1 ring-white/10 hover:bg-white/10 data-[state=open]:bg-white/10 data-[state=open]:text-sidebar-accent-foreground">
                         <UserInfo :user="user" />
                         <ChevronsUpDown class="ml-auto size-4" />
                     </SidebarMenuButton>

@@ -14,6 +14,15 @@ return [
     |
     */
 
+    /*
+    | Consulta de DNI (RENIEC) y RUC (SUNAT). Compatible con apis.net.pe y decolecta.
+    | Sin token, el sistema solo valida el número y se completa a mano.
+    */
+    'document_lookup' => [
+        'url' => env('DOCUMENT_LOOKUP_URL', 'https://api.apis.net.pe/v2'),
+        'token' => env('DOCUMENT_LOOKUP_TOKEN'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

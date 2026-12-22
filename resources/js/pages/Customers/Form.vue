@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, SelectOption } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
+import { LoaderCircle, ScanSearch } from 'lucide-vue-next';
 
 interface EditableCustomer {
     id: number;
@@ -67,24 +67,28 @@ const submit = () => {
             description="Datos del cliente, límite de crédito y lista de precios."
         />
 
-        <form class="max-w-3xl" @submit.prevent="submit">
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <form @submit.prevent="submit">
             <Card>
                 <CardContent class="grid gap-5 pt-6">
-                    <PartyFields v-model:form="form" :document-types="documentTypes" />
+                    <PartyFields v-model:form="form" :document-types="documentTypes" :auto-lookup="!isEdit" />
 
-                    <div class="grid gap-2 sm:max-w-xs">
+                    <h3 class="flex items-center gap-3 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase after:h-px after:flex-1 after:bg-border">Condiciones comerciales</h3>
+                    <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="grid gap-2">
                         <Label for="credit_limit">Límite de crédito (S/)</Label>
                         <Input id="credit_limit" v-model="form.credit_limit" type="number" step="0.01" min="0" inputmode="decimal" />
                         <InputError :message="form.errors.credit_limit" />
                     </div>
 
-                    <div class="grid gap-2 sm:max-w-xs">
+                    <div class="grid gap-2">
                         <Label for="price_tier">Lista de precios</Label>
                         <NativeSelect id="price_tier" v-model="form.price_tier">
                             <option value="retail">Precio público</option>
                             <option value="wholesale">Precio mayorista</option>
                         </NativeSelect>
                         <InputError :message="form.errors.price_tier" />
+                    </div>
                     </div>
 
                     <div class="flex items-center gap-3">
@@ -99,5 +103,19 @@ const submit = () => {
                 </CardContent>
             </Card>
         </form>
+
+        <Card class="xl:sticky xl:top-6">
+            <CardContent class="space-y-4 pt-6 text-sm">
+                <div class="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg ring-1 ring-white/20"><ScanSearch class="size-5" /></div>
+                <h2 class="text-base font-semibold">Búsqueda por DNI o RUC</h2>
+                <ol class="list-decimal space-y-2 pl-5 text-muted-foreground">
+                    <li>Escribe el <strong class="text-foreground">DNI (8 dígitos)</strong> o el <strong class="text-foreground">RUC (11 dígitos)</strong>.</li>
+                    <li>El sistema detecta el tipo y trae el nombre o razón social y la dirección.</li>
+                    <li>Si el documento ya existe, te avisa y te lleva a su ficha.</li>
+                </ol>
+                <p class="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Siempre puedes completar o corregir los datos a mano antes de guardar.</p>
+            </CardContent>
+        </Card>
+        </div>
     </AppLayout>
 </template>

@@ -14,8 +14,8 @@ const max = computed(() => Math.max(1, ...props.items.map((i) => i.value)));
                 <span class="truncate">{{ item.label }}</span>
                 <span class="tabular shrink-0 font-medium">{{ money ? formatMoney(item.value) : item.value }}</span>
             </div>
-            <div class="h-2 overflow-hidden rounded-full bg-muted">
-                <div class="h-full rounded-full bg-primary" :style="{ width: `${Math.max(1, (item.value / max) * 100)}%` }" />
+            <div class="h-2.5 overflow-hidden rounded-full bg-muted">
+                <div class="h-full rounded-full bg-gradient-to-r from-primary to-sky-400" :style="{ width: `${Math.max(1, (item.value / max) * 100)}%` }" />
             </div>
         </li>
     </ul>
