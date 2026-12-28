@@ -37,7 +37,7 @@ class ProductController extends Controller
             $request,
             $query,
             searchable: ['sku', 'name'],
-            sortable: ['sku', 'name', 'sale_price', 'is_active', 'created_at'],
+            sortable: ['sku', 'name', 'sale_price', 'weight_kg', 'is_active', 'created_at'],
             defaultSort: ['sort' => 'name', 'direction' => 'asc'],
         )->through(fn (Product $p) => [
             'id' => $p->id,

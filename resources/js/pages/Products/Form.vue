@@ -110,7 +110,7 @@ const submit = () => {
                         </div>
                     </div>
 
-                    <div class="grid gap-5 sm:grid-cols-2">
+                    <div class="grid items-start gap-5 sm:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="weight_kg">Peso por unidad (kg, opcional)</Label>
                         <Input id="weight_kg" v-model="form.weight_kg" type="number" step="0.001" min="0" inputmode="decimal" placeholder="Ej. 10 para un balón de 10 kg" />

@@ -15,7 +15,7 @@ import { usePermissions } from '@/composables/usePermissions';
 import { useServerTable } from '@/composables/useServerTable';
 import { useToggleConfirm } from '@/composables/useToggleConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatQuantity } from '@/lib/format';
 import type { BreadcrumbItem, Paginated, TableFilters } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { ListTree, Pencil, Plus, Power, Search } from 'lucide-vue-next';
@@ -27,6 +27,7 @@ interface ProductRow {
     category: string | null;
     unit: string;
     sale_price: string;
+    weight_kg: string | null;
     is_inventoried: boolean;
     is_active: boolean;
 }
@@ -88,6 +89,7 @@ const { target, processing, confirm } = useToggleConfirm<ProductRow>('products.t
                         <SortableHead column="sku" :sort="state.sort" :direction="state.direction" @sort="sortBy">Código</SortableHead>
                         <SortableHead column="name" :sort="state.sort" :direction="state.direction" @sort="sortBy">Producto</SortableHead>
                         <TableHead>Categoría</TableHead>
+                        <SortableHead column="weight_kg" :sort="state.sort" :direction="state.direction" class="text-right" @sort="sortBy">Kilos</SortableHead>
                         <SortableHead column="sale_price" :sort="state.sort" :direction="state.direction" class="text-right" @sort="sortBy"
                             >Precio</SortableHead
                         >
@@ -96,7 +98,7 @@ const { target, processing, confirm } = useToggleConfirm<ProductRow>('products.t
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableEmpty v-if="products.data.length === 0" :colspan="6" />
+                    <TableEmpty v-if="products.data.length === 0" :colspan="7" />
                     <TableRow v-for="p in products.data" :key="p.id">
                         <TableCell class="tabular font-medium">{{ p.sku }}</TableCell>
                         <TableCell>
@@ -104,6 +106,7 @@ const { target, processing, confirm } = useToggleConfirm<ProductRow>('products.t
                             <Badge v-if="!p.is_inventoried" variant="secondary" class="ml-2">Sin control de stock</Badge>
                         </TableCell>
                         <TableCell class="text-muted-foreground">{{ p.category ?? '—' }}</TableCell>
+                        <TableCell class="tabular text-right whitespace-nowrap">{{ p.weight_kg !== null && Number(p.weight_kg) > 0 ? `${formatQuantity(p.weight_kg)} kg` : '—' }}</TableCell>
                         <TableCell class="tabular text-right">
                             {{ formatMoney(p.sale_price) }}
                             <span class="text-xs text-muted-foreground">/ {{ p.unit }}</span>
