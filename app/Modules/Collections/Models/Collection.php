@@ -15,14 +15,14 @@ class Collection extends Model
 
     public const ANNULLED = 'annulled';
 
-    public const METHODS = ['cash' => 'Efectivo', 'transfer' => 'Transferencia', 'deposit' => 'Depósito', 'other' => 'Otro'];
+    public const METHODS = ['cash' => 'Efectivo', 'transfer' => 'Transferencia', 'deposit' => 'Depósito', 'fise' => 'Vale FISE', 'mixed' => 'Mixto', 'other' => 'Otro'];
 
-    protected $fillable = ['collection_date', 'method', 'reference', 'notes'];
+    protected $fillable = ['collection_date', 'method', 'reference', 'notes', 'bank'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['collection_date' => 'date', 'amount' => 'decimal:2', 'annulled_at' => 'datetime'];
+        return ['collection_date' => 'date', 'amount' => 'decimal:2', 'cash_amount' => 'decimal:2', 'bank_amount' => 'decimal:2', 'fise_amount' => 'decimal:2', 'annulled_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Sale, $this> */

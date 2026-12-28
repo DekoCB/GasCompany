@@ -31,6 +31,11 @@ class SaveSaleRequest extends FormRequest
             'installments' => ['exclude_unless:payment_type,credit', 'required', 'integer', 'min:1', 'max:'.$maxInstallments],
             'interval_days' => ['exclude_unless:payment_type,credit', 'required', 'integer', 'min:1', 'max:365'],
             'limit_override' => ['sometimes', 'boolean'],
+            'plate' => ['nullable', 'string', 'max:15'],
+            'pay_cash' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
+            'pay_bank' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
+            'pay_fise' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
+            'bank' => ['nullable', 'string', 'max:20'],
             'notes' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.product_id' => ['required', 'integer', 'distinct', Rule::exists('products', 'id')->where('is_active', true)],
@@ -47,7 +52,7 @@ class SaveSaleRequest extends FormRequest
         return [
             'number' => 'número de comprobante', 'customer_id' => 'cliente', 'warehouse_id' => 'almacén', 'sale_date' => 'fecha',
             'payment_type' => 'forma de pago', 'installments' => 'número de cuotas', 'interval_days' => 'días entre cuotas',
-            'notes' => 'observaciones', 'items' => 'detalle', 'items.*.product_id' => 'producto',
+            'plate' => 'placa', 'pay_cash' => 'efectivo', 'pay_bank' => 'depósito/transferencia', 'pay_fise' => 'vales FISE', 'notes' => 'observaciones', 'items' => 'detalle', 'items.*.product_id' => 'producto',
             'items.*.quantity' => 'cantidad', 'items.*.unit_price' => 'precio unitario',
         ];
     }

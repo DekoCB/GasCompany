@@ -23,6 +23,7 @@ interface EditableCustomer {
     email: string | null;
     contact_name: string | null;
     credit_limit: string;
+    price_per_kg: string | null;
     price_tier: string;
     notes: string | null;
 }
@@ -45,6 +46,7 @@ const form = useForm({
     email: props.customer?.email ?? '',
     contact_name: props.customer?.contact_name ?? '',
     credit_limit: props.customer?.credit_limit ?? '0.00',
+    price_per_kg: props.customer?.price_per_kg ?? '',
     price_tier: props.customer?.price_tier ?? 'retail',
     notes: props.customer?.notes ?? '',
 });
@@ -88,6 +90,13 @@ const submit = () => {
                             <option value="wholesale">Precio mayorista</option>
                         </NativeSelect>
                         <InputError :message="form.errors.price_tier" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="price_per_kg">Precio por kilo de GLP (S/, opcional)</Label>
+                        <Input id="price_per_kg" v-model="form.price_per_kg" type="number" step="0.0001" min="0" inputmode="decimal" />
+                        <p class="text-xs text-muted-foreground">Si lo defines, en la venta el precio de cada balón será su peso × este precio por kilo.</p>
+                        <InputError :message="form.errors.price_per_kg" />
                     </div>
                     </div>
 

@@ -30,7 +30,7 @@ class CollectionController extends Controller
             ->join('sales', 'sales.id', '=', 'collections.sale_id')
             ->select([
                 'collections.id', 'collections.number', 'collections.collection_date', 'collections.amount', 'collections.method',
-                'collections.reference', 'collections.status', 'customers.name as customer_name', 'sales.number as sale_number',
+                'collections.reference', 'collections.status', 'collections.cash_amount', 'collections.bank_amount', 'collections.fise_amount', 'collections.bank', 'customers.name as customer_name', 'sales.number as sale_number',
             ])
             ->when(in_array($status, [Collection::ACTIVE, Collection::ANNULLED], true), fn ($q) => $q->where('collections.status', $status));
 
@@ -49,6 +49,11 @@ class CollectionController extends Controller
             'amount' => $c->amount,
             'method' => Collection::METHODS[$c->method] ?? $c->method,
             'reference' => $c->reference,
+            'split' => collect([
+                $c->cash_amount > 0 ? 'Efectivo '.number_format((float) $c->cash_amount, 2) : null,
+                $c->bank_amount > 0 ? ($c->bank ?: 'Banco').' '.number_format((float) $c->bank_amount, 2) : null,
+                $c->fise_amount > 0 ? 'FISE '.number_format((float) $c->fise_amount, 2) : null,
+            ])->filter()->implode(' · '),
             'status' => $c->status,
         ]);
 

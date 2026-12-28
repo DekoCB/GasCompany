@@ -37,7 +37,21 @@ class CollectionService
                 throw new DomainException('Solo se cobran ventas a crédito vigentes.');
             }
 
-            $amount = (string) $data['amount'];
+            // Reparto del pago: efectivo / banco / vales FISE (un solo comprobante de caja).
+            if (isset($data['cash_amount']) || isset($data['bank_amount']) || isset($data['fise_amount'])) {
+                $cash = bcadd((string) ($data['cash_amount'] ?? 0), '0', 2);
+                $bank = bcadd((string) ($data['bank_amount'] ?? 0), '0', 2);
+                $fise = bcadd((string) ($data['fise_amount'] ?? 0), '0', 2);
+            } else {
+                $cash = ($data['method'] ?? 'cash') === 'cash' ? bcadd((string) $data['amount'], '0', 2) : '0.00';
+                $bank = ($data['method'] ?? 'cash') !== 'cash' && ($data['method'] ?? '') !== 'fise' ? bcadd((string) $data['amount'], '0', 2) : '0.00';
+                $fise = ($data['method'] ?? '') === 'fise' ? bcadd((string) $data['amount'], '0', 2) : '0.00';
+            }
+            $amount = bcadd(bcadd($cash, $bank, 2), $fise, 2);
+            $parts = count(array_filter([$cash, $bank, $fise], fn ($v) => bccomp($v, '0', 2) > 0));
+            $bankMethod = in_array($data['method'] ?? null, ['transfer', 'deposit', 'other'], true) ? $data['method'] : 'transfer';
+            $method = $parts > 1 ? 'mixed' : (bccomp($fise, '0', 2) > 0 ? 'fise' : (bccomp($bank, '0', 2) > 0 ? $bankMethod : 'cash'));
+
             if (bccomp($amount, '0', 2) <= 0) {
                 throw new DomainException('El monto debe ser mayor que cero.');
             }
@@ -51,11 +65,13 @@ class CollectionService
 
             $collection = new Collection([
                 'collection_date' => $data['collection_date'],
-                'method' => $data['method'],
+                'method' => $method,
+                'bank' => $data['bank'] ?? null,
                 'reference' => $data['reference'] ?? null,
                 'notes' => $data['notes'] ?? null,
             ]);
             $collection->forceFill([
+                'cash_amount' => $cash, 'bank_amount' => $bank, 'fise_amount' => $fise,
                 'number' => 'TMP-'.Str::random(12),
                 'sale_id' => $locked->id,
                 'customer_id' => $locked->customer_id,
@@ -63,7 +79,11 @@ class CollectionService
                 'status' => Collection::ACTIVE,
                 'created_by' => $actor->id,
             ])->save();
-            $collection->forceFill(['number' => sprintf('R-%06d', $collection->id)])->save();
+            $custom = isset($data['number']) ? trim((string) $data['number']) : '';
+            if ($custom !== '' && Collection::query()->where('number', $custom)->where('id', '!=', $collection->id)->exists()) {
+                throw new DomainException('Ese número de comprobante de caja ya está en uso.');
+            }
+            $collection->forceFill(['number' => $custom !== '' ? $custom : sprintf('R-%06d', $collection->id)])->save();
 
             $remaining = $amount;
             foreach ($installments as $installment) {

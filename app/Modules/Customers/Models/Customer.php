@@ -8,7 +8,7 @@ class Customer extends Model
 {
     protected $fillable = [
         'document_type', 'document_number', 'name', 'trade_name', 'address',
-        'phone', 'email', 'contact_name', 'credit_limit', 'price_tier', 'notes',
+        'phone', 'email', 'contact_name', 'credit_limit', 'price_tier', 'price_per_kg', 'notes',
     ];
 
     /** @return array<string, string> */

@@ -30,6 +30,7 @@ interface CollectionRow {
     amount: string;
     method: string;
     reference: string | null;
+    split: string;
     status: 'active' | 'annulled';
 }
 
@@ -121,6 +122,7 @@ const close = (open: boolean) => {
                         <TableCell class="tabular">{{ c.sale }}</TableCell>
                         <TableCell class="text-muted-foreground">
                             {{ c.method }}
+                            <span v-if="c.method === 'Mixto' && c.split" class="block text-xs">{{ c.split }}</span>
                             <span v-if="c.reference" class="block text-xs">{{ c.reference }}</span>
                         </TableCell>
                         <TableCell class="tabular text-right font-medium">{{ formatMoney(c.amount) }}</TableCell>

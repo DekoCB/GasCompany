@@ -122,7 +122,7 @@ class CustomerController extends Controller
         return Inertia::render('Customers/Form', [
             'customer' => $customer->only([
                 'id', 'document_type', 'document_number', 'name', 'trade_name', 'address',
-                'phone', 'email', 'contact_name', 'credit_limit', 'price_tier', 'notes', 'is_active',
+                'phone', 'email', 'contact_name', 'credit_limit', 'price_tier', 'price_per_kg', 'notes', 'is_active',
             ]),
             'documentTypes' => DocumentType::options(),
         ]);

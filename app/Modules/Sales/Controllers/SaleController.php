@@ -95,12 +95,13 @@ class SaleController extends Controller
         return Inertia::render('Sales/Form', [
             'suggested_number' => SaleService::nextNumber(),
             'customers' => Customer::query()->where('is_active', true)->orderBy('name')->limit(1000)
-                ->get(['id', 'name', 'document_number', 'credit_limit', 'price_tier'])
+                ->get(['id', 'name', 'document_number', 'credit_limit', 'price_tier', 'price_per_kg'])
                 ->map(fn (Customer $c) => [
                     'id' => $c->id,
                     'label' => "{$c->name} · {$c->document_number}",
                     'credit_limit' => $c->credit_limit,
                     'price_tier' => $c->price_tier,
+                    'price_per_kg' => $c->price_per_kg,
                     'outstanding' => SaleService::outstandingBalance($c->id),
                 ]),
             'warehouses' => Warehouse::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
@@ -149,6 +150,10 @@ class SaleController extends Controller
             'sale' => [
                 'id' => $sale->id,
                 'number' => $sale->number,
+                'plate' => $sale->plate,
+                'pay_cash' => $sale->pay_cash,
+                'pay_bank' => $sale->pay_bank,
+                'pay_fise' => $sale->pay_fise,
                 'status' => $sale->status,
                 'payment_type' => $sale->payment_type,
                 'date' => $sale->sale_date->toDateString(),

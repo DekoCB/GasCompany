@@ -134,4 +134,37 @@ class NumberKilosOrdersTest extends TestCase
         $page = $this->actingAs($cashier)->get(route('cash.index'))->viewData('page');
         $this->assertSame([], $page['props']['pending_orders']);
     }
+
+    public function test_contado_con_pago_mixto_y_placa_y_caja_cuenta_solo_el_efectivo(): void
+    {
+        $this->admin()->post(route('sales.store'), $this->payload(['plate' => 'f6s974', 'pay_cash' => '100.00', 'pay_bank' => '24.00', 'pay_fise' => '20.00']))->assertSessionHasNoErrors();
+        $sale = Sale::firstOrFail();
+        $this->assertSame('F6S974', $sale->plate);
+        $this->assertSame('100.00', (string) $sale->pay_cash);
+        $this->assertSame('24.00', (string) $sale->pay_bank);
+        $this->assertSame('20.00', (string) $sale->pay_fise);
+
+        $this->admin()->post(route('sales.store'), $this->payload(['pay_cash' => '10.00']))->assertSessionHasErrors('sale');
+    }
+
+    public function test_credito_con_a_cuenta_crea_cobranza_y_queda_saldo_y_luego_pago_en_partes(): void
+    {
+        $this->admin()->post(route('sales.store'), $this->payload(['payment_type' => 'credit', 'installments' => 1, 'interval_days' => 30, 'pay_cash' => '44.00']))->assertSessionHasNoErrors();
+        $sale = Sale::firstOrFail();
+        $this->assertSame('44.00', number_format((float) $sale->installments()->sum('paid_amount'), 2, '.', ''));
+
+        $this->admin()->post(route('collections.store'), ['sale_id' => $sale->id, 'collection_date' => now()->toDateString(), 'number' => '006740', 'bank_amount' => '50.00', 'fise_amount' => '20.00', 'bank' => 'BCP'])->assertSessionHasNoErrors();
+        $c = \App\Modules\Collections\Models\Collection::where('number', '006740')->firstOrFail();
+        $this->assertSame('mixed', $c->method);
+        $this->assertSame('70.00', (string) $c->amount);
+        $this->assertSame('114.00', (string) $sale->installments()->sum('paid_amount'));
+
+        $this->admin()->post(route('collections.store'), ['sale_id' => $sale->id, 'collection_date' => now()->toDateString(), 'number' => '006740', 'cash_amount' => '1.00'])->assertSessionHasErrors('number');
+    }
+
+    public function test_precio_por_kilo_del_cliente_se_guarda(): void
+    {
+        $this->admin()->put(route('customers.update', $this->customer), ['document_type' => 'dni', 'document_number' => '45678912', 'name' => 'Cliente Uno', 'price_per_kg' => '3.9712'])->assertSessionHasNoErrors();
+        $this->assertSame('3.9712', (string) $this->customer->fresh()->price_per_kg);
+    }
 }

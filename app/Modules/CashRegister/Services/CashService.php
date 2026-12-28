@@ -132,9 +132,9 @@ class CashService
         $until = $session->closed_at ?? now();
 
         $sales = (string) Sale::query()->where('payment_type', Sale::CASH)->where('status', Sale::COMPLETED)
-            ->whereBetween('created_at', [$session->opened_at, $until])->sum('total');
-        $collections = (string) Collection::query()->where('method', 'cash')->where('status', Collection::ACTIVE)
-            ->whereBetween('created_at', [$session->opened_at, $until])->sum('amount');
+            ->whereBetween('created_at', [$session->opened_at, $until])->sum('pay_cash');
+        $collections = (string) Collection::query()->where('status', Collection::ACTIVE)
+            ->whereBetween('created_at', [$session->opened_at, $until])->sum('cash_amount');
         $income = (string) $session->movements()->where('status', CashMovement::ACTIVE)->where('type', CashMovement::INCOME)->sum('amount');
         $expense = (string) $session->movements()->where('status', CashMovement::ACTIVE)->where('type', CashMovement::EXPENSE)->sum('amount');
 

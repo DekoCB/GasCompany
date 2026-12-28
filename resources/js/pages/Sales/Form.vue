@@ -19,7 +19,7 @@ type Line = { product_id: string; quantity: string; unit_price: string };
 
 const props = defineProps<{
     suggested_number: string;
-    customers: { id: number; label: string; credit_limit: string; price_tier: string; outstanding: string }[];
+    customers: { id: number; label: string; credit_limit: string; price_tier: string; price_per_kg: string | null; outstanding: string }[];
     warehouses: { id: number; name: string }[];
     products: { id: number; label: string; unit: string; price: string; wholesale_price: string | null; is_inventoried: boolean; weight_kg: string | null }[];
     credit: { max_installments: number; default_interval_days: number; can_override: boolean };
@@ -39,6 +39,11 @@ const form = useForm({
     customer_id: '',
     warehouse_id: String(props.warehouses[0]?.id ?? ''),
     sale_date: today,
+    plate: '',
+    pay_cash: '',
+    pay_bank: '',
+    pay_fise: '',
+    bank: 'BCP',
     payment_type: 'cash',
     installments: '3',
     interval_days: String(props.credit.default_interval_days),
@@ -51,8 +56,13 @@ const isCredit = computed(() => form.payment_type === 'credit');
 const customer = computed(() => props.customers.find((c) => String(c.id) === form.customer_id));
 
 // Precio según la lista del cliente; si el producto no tiene mayorista se usa el público.
-const priceFor = (product: { price: string; wholesale_price: string | null }) =>
-    String(customer.value?.price_tier === 'wholesale' && product.wholesale_price !== null ? product.wholesale_price : product.price);
+// Si el cliente tiene precio por kilo y el balón tiene peso, el precio es peso × precio por kilo (todo se vende en kilos).
+const priceFor = (product: { price: string; wholesale_price: string | null; weight_kg?: string | null }) => {
+    const perKg = Number(customer.value?.price_per_kg ?? 0);
+    const weight = Number(product.weight_kg ?? 0);
+    if (perKg > 0 && weight > 0) return (Math.round(perKg * weight * 100) / 100).toFixed(2);
+    return String(customer.value?.price_tier === 'wholesale' && product.wholesale_price !== null ? product.wholesale_price : product.price);
+};
 
 watch(
     () => form.customer_id,
@@ -80,6 +90,10 @@ const total = computed(() => form.items.reduce((s, l) => s + lineTotal(l), 0));
 const lineKilos = (l: Line) => (Number(l.quantity) || 0) * Number(props.products.find((p) => String(p.id) === l.product_id)?.weight_kg ?? 0);
 const totalKilos = computed(() => form.items.reduce((s, l) => s + lineKilos(l), 0));
 
+const paid = computed(() => (Number(form.pay_cash) || 0) + (Number(form.pay_bank) || 0) + (Number(form.pay_fise) || 0));
+const balanceDue = computed(() => total.value - paid.value);
+const payMismatch = computed(() => !isCredit.value && paid.value > 0 && Math.abs(balanceDue.value) > 0.004);
+
 const projected = computed(() => (customer.value ? Number(customer.value.outstanding) + total.value : 0));
 const exceeds = computed(() => isCredit.value && !!customer.value && projected.value > Number(customer.value.credit_limit));
 
@@ -89,6 +103,7 @@ const itemError = (i: number, field: string) => errors.value[`items.${i}.${field
 const submit = () => {
     form.transform((d) => {
         const data: Record<string, unknown> = { ...d };
+        if (!(Number(d.pay_bank) > 0)) delete data.bank;
         if (d.payment_type !== 'credit') {
             delete data.installments;
             delete data.interval_days;
@@ -139,6 +154,12 @@ const submit = () => {
                             <Input id="sale_date" v-model="form.sale_date" type="date" :max="today" required />
                             <InputError :message="form.errors.sale_date" />
                         </div>
+                    </div>
+
+                    <div class="grid gap-2 sm:max-w-xs">
+                        <Label for="plate">Placa del vehículo (opcional)</Label>
+                        <Input id="plate" v-model="form.plate" maxlength="15" autocomplete="off" class="font-mono uppercase" placeholder="F6S974" />
+                        <InputError :message="form.errors.plate" />
                     </div>
 
                     <div class="grid gap-5 sm:grid-cols-3">
@@ -262,6 +283,43 @@ const submit = () => {
 
                         <p class="tabular text-right text-base font-semibold">
                             <span v-if="totalKilos > 0" class="mr-4 text-sm font-normal text-muted-foreground">{{ formatQuantity(totalKilos) }} kg</span>Total: {{ formatMoney(total) }}
+                        </p>
+                    </div>
+
+                    <!-- Liquidación: cómo paga el cliente (efectivo, banco, vales FISE) -->
+                    <div class="grid gap-3 rounded-md border p-3">
+                        <h2 class="text-sm font-medium">{{ isCredit ? 'A cuenta entregado ahora (opcional)' : 'Forma de cancelación' }}</h2>
+                        <div class="grid gap-3 sm:grid-cols-4">
+                            <div class="grid gap-1">
+                                <Label for="pay_cash">Efectivo</Label>
+                                <Input id="pay_cash" v-model="form.pay_cash" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.pay_cash" />
+                            </div>
+                            <div class="grid gap-1">
+                                <Label for="pay_bank">Depósito / transferencia</Label>
+                                <Input id="pay_bank" v-model="form.pay_bank" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.pay_bank" />
+                            </div>
+                            <div class="grid gap-1">
+                                <Label for="pay_fise">Vales FISE</Label>
+                                <Input id="pay_fise" v-model="form.pay_fise" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.pay_fise" />
+                            </div>
+                            <div v-if="Number(form.pay_bank) > 0" class="grid gap-1">
+                                <Label for="bank">Banco</Label>
+                                <NativeSelect id="bank" v-model="form.bank">
+                                    <option>BCP</option>
+                                    <option>BBVA</option>
+                                    <option>Interbank</option>
+                                    <option>Otro</option>
+                                </NativeSelect>
+                            </div>
+                        </div>
+                        <p class="tabular text-sm text-muted-foreground">
+                            Recibido: <strong>{{ formatMoney(paid) }}</strong> · Saldo:
+                            <strong :class="payMismatch ? 'text-destructive' : ''">{{ formatMoney(Math.max(balanceDue, 0)) }}</strong>
+                            <span v-if="!isCredit && paid === 0"> — si lo dejas vacío se toma todo como efectivo.</span>
+                            <span v-if="payMismatch" class="text-destructive"> — la suma debe ser igual al total.</span>
                         </p>
                     </div>
 

@@ -31,15 +31,23 @@ const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toIS
 const form = useForm({
     sale_id: props.selectedSale && props.sales.some((s) => s.id === props.selectedSale) ? String(props.selectedSale) : '',
     collection_date: today,
-    amount: '',
-    method: props.methods[0]?.value ?? 'cash',
+    number: '',
+    cash_amount: '',
+    bank_amount: '',
+    fise_amount: '',
+    bank: 'BCP',
     reference: '',
     notes: '',
 });
 
 const sale = computed(() => props.sales.find((s) => String(s.id) === form.sale_id));
+const paid = computed(() => (Number(form.cash_amount) || 0) + (Number(form.bank_amount) || 0) + (Number(form.fise_amount) || 0));
 const payAll = () => {
-    if (sale.value) form.amount = sale.value.pending;
+    if (sale.value) {
+        form.cash_amount = sale.value.pending;
+        form.bank_amount = '';
+        form.fise_amount = '';
+    }
 };
 const errors = computed(() => form.errors as Record<string, string>);
 const submit = () => form.post(route('collections.store'), { preserveScroll: true });
@@ -69,13 +77,10 @@ const submit = () => form.post(route('collections.store'), { preserveScroll: tru
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="amount">Monto (S/)</Label>
-                            <div class="flex gap-2">
-                                <Input id="amount" v-model="form.amount" type="number" step="0.01" min="0.01" inputmode="decimal" required />
-                                <Button v-if="sale" type="button" variant="outline" class="shrink-0" @click="payAll">Saldo total</Button>
-                            </div>
-                            <p v-if="sale" class="text-xs text-muted-foreground">Saldo pendiente: {{ formatMoney(sale.pending) }}</p>
-                            <InputError :message="errors.amount" />
+                            <Label for="number">N.º de comprobante de caja</Label>
+                            <Input id="number" v-model="form.number" maxlength="20" autocomplete="off" class="font-mono" placeholder="Automático (R-000000)" />
+                            <p class="text-xs text-muted-foreground">Puedes escribir el correlativo del talonario físico.</p>
+                            <InputError :message="form.errors.number" />
                         </div>
                         <div class="grid gap-2">
                             <Label for="collection_date">Fecha</Label>
@@ -84,19 +89,48 @@ const submit = () => form.post(route('collections.store'), { preserveScroll: tru
                         </div>
                     </div>
 
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <div class="grid gap-2">
-                            <Label for="method">Medio de pago</Label>
-                            <NativeSelect id="method" v-model="form.method">
-                                <option v-for="m in methods" :key="m.value" :value="m.value">{{ m.label }}</option>
+                    <div class="grid gap-3 rounded-md border p-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-medium">Pago recibido</h2>
+                            <Button v-if="sale" type="button" variant="outline" size="sm" @click="payAll">Pagar saldo total</Button>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <div class="grid gap-1">
+                                <Label for="cash_amount">Efectivo</Label>
+                                <Input id="cash_amount" v-model="form.cash_amount" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.cash_amount" />
+                            </div>
+                            <div class="grid gap-1">
+                                <Label for="bank_amount">Depósito / transferencia</Label>
+                                <Input id="bank_amount" v-model="form.bank_amount" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.bank_amount" />
+                            </div>
+                            <div class="grid gap-1">
+                                <Label for="fise_amount">Vales FISE</Label>
+                                <Input id="fise_amount" v-model="form.fise_amount" type="number" step="0.01" min="0" inputmode="decimal" />
+                                <InputError :message="errors.fise_amount" />
+                            </div>
+                        </div>
+                        <div v-if="Number(form.bank_amount) > 0" class="grid gap-2 sm:max-w-xs">
+                            <Label for="bank">Banco</Label>
+                            <NativeSelect id="bank" v-model="form.bank">
+                                <option>BCP</option>
+                                <option>BBVA</option>
+                                <option>Interbank</option>
+                                <option>Otro</option>
                             </NativeSelect>
-                            <InputError :message="form.errors.method" />
                         </div>
-                        <div class="grid gap-2">
-                            <Label for="reference">Referencia (opcional)</Label>
-                            <Input id="reference" v-model="form.reference" placeholder="N.º de operación" autocomplete="off" />
-                            <InputError :message="form.errors.reference" />
-                        </div>
+                        <p class="tabular text-sm text-muted-foreground">
+                            Total del pago: <strong>{{ formatMoney(paid) }}</strong>
+                            <span v-if="sale"> · Saldo de la venta: {{ formatMoney(sale.pending) }} · Quedaría: {{ formatMoney(Math.max(Number(sale.pending) - paid, 0)) }}</span>
+                        </p>
+                        <InputError :message="errors.amount" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="reference">Referencia / N.º de operación (opcional)</Label>
+                        <Input id="reference" v-model="form.reference" autocomplete="off" />
+                        <InputError :message="form.errors.reference" />
                     </div>
 
                     <div class="grid gap-2">

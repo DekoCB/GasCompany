@@ -19,7 +19,7 @@ class Sale extends Model
 
     public const CREDIT = 'credit';
 
-    protected $fillable = ['customer_id', 'warehouse_id', 'sale_date', 'payment_type', 'notes'];
+    protected $fillable = ['customer_id', 'warehouse_id', 'sale_date', 'payment_type', 'notes', 'plate'];
 
     /** @return array<string, string> */
     protected function casts(): array

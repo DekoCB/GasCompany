@@ -28,6 +28,7 @@ class SaveCustomerRequest extends PartyRequest
         return [
             'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'price_tier' => ['nullable', 'in:retail,wholesale'],
+            'price_per_kg' => ['nullable', 'numeric', 'min:0', 'max:9999'],
         ];
     }
 }

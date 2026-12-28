@@ -6,6 +6,7 @@ namespace App\Modules\Sales\Services;
 
 use App\Models\SystemParameter;
 use App\Models\User;
+use App\Modules\Collections\Services\CollectionService;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Inventory\Enums\MovementReason;
 use App\Modules\Inventory\Models\StockMovement;
@@ -66,7 +67,9 @@ class SaleService
                 'sale_date' => $data['sale_date'],
                 'payment_type' => $data['payment_type'],
                 'notes' => $data['notes'] ?? null,
+                'plate' => isset($data['plate']) && trim((string) $data['plate']) !== '' ? strtoupper(trim((string) $data['plate'])) : null,
             ]);
+            [$payCash, $payBank, $payFise] = $this->splitPayment($data, $total);
             $number = isset($data['number']) && trim((string) $data['number']) !== '' ? trim((string) $data['number']) : self::nextNumber();
             $sale->forceFill([
                 'number' => $number,
@@ -74,6 +77,10 @@ class SaleService
                 'total' => $total,
                 'limit_override' => $overridden,
                 'created_by' => $actor->id,
+                // Al contado, la forma de pago queda en la misma hoja (CI): efectivo, banco y vales FISE.
+                'pay_cash' => $isCredit ? 0 : $payCash,
+                'pay_bank' => $isCredit ? 0 : $payBank,
+                'pay_fise' => $isCredit ? 0 : $payFise,
             ])->save();
 
             foreach ($items as $item) {
@@ -92,6 +99,14 @@ class SaleService
 
             if ($isCredit) {
                 $this->createInstallments($sale, $total, (int) $data['installments'], (int) $data['interval_days']);
+
+                // "A cuenta" entregado en el momento: se registra como primera cobranza.
+                if (bccomp(bcadd(bcadd($payCash, $payBank, 2), $payFise, 2), '0', 2) > 0) {
+                    app(CollectionService::class)->register($sale, [
+                        'collection_date' => $data['sale_date'], 'cash_amount' => $payCash, 'bank_amount' => $payBank,
+                        'fise_amount' => $payFise, 'bank' => $data['bank'] ?? null, 'notes' => 'A cuenta al despachar',
+                    ], $actor);
+                }
             }
 
             $this->audit->log('sale.created', "Venta {$sale->number} registrada", $sale, [
@@ -201,6 +216,34 @@ class SaleService
                 'line_total' => bcadd(bcmul($quantity, $price, 6), '0.005', 2),
             ];
         }, array_values($items));
+    }
+
+    /**
+     * Reparte el pago en efectivo / banco / vales FISE. Al contado, sin datos todo es efectivo
+     * y la suma debe ser el total; a crédito es el "a cuenta" opcional y no puede pasar del total.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{0: string, 1: string, 2: string}
+     */
+    private function splitPayment(array $data, string $total): array
+    {
+        $cash = (string) ($data['pay_cash'] ?? 0);
+        $bank = (string) ($data['pay_bank'] ?? 0);
+        $fise = (string) ($data['pay_fise'] ?? 0);
+        $sum = bcadd(bcadd($cash, $bank, 2), $fise, 2);
+
+        if ($data['payment_type'] === Sale::CASH) {
+            if (bccomp($sum, '0', 2) === 0) {
+                return [$total, '0.00', '0.00'];
+            }
+            if (bccomp($sum, $total, 2) !== 0) {
+                throw new DomainException(sprintf('Efectivo + banco + FISE (S/ %s) debe ser igual al total (S/ %s).', $sum, $total));
+            }
+        } elseif (bccomp($sum, $total, 2) > 0) {
+            throw new DomainException('El pago a cuenta no puede superar el total de la venta.');
+        }
+
+        return [bcadd($cash, '0', 2), bcadd($bank, '0', 2), bcadd($fise, '0', 2)];
     }
 
     /** @return bool true si la venta supera el límite y fue autorizada expresamente. */
