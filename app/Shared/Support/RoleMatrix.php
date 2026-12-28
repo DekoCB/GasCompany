@@ -47,6 +47,7 @@ final class RoleMatrix
                 'inventory' => ['view'],
                 'sales' => ['view', 'create', 'edit', 'export'],
                 'orders' => ['view', 'create', 'annul'],
+                'plant' => ['view', 'export'],
                 'containers' => ['view', 'create', 'export'],
                 'credits' => ['view'],
                 'account_statements' => ['view', 'export'],
@@ -57,6 +58,7 @@ final class RoleMatrix
                 'customers' => ['view'],
                 'sales' => ['view'],
                 'orders' => ['view', 'charge', 'annul'],
+                'plant' => ['view'],
                 'collections' => ['view', 'create'],
                 'cash_register' => ['view', 'create', 'edit'],
                 'containers' => ['view', 'create'],
@@ -64,6 +66,8 @@ final class RoleMatrix
 
             RoleName::EncargadoAlmacen => [
                 'products' => ['view'],
+                'sales' => ['view', 'create'],
+                'plant' => ['view', 'create', 'annul', 'export'],
                 'orders' => ['view', 'create', 'annul'],
                 'purchases' => ['view'],
                 'inventory' => ['view', 'create', 'edit', 'export'],

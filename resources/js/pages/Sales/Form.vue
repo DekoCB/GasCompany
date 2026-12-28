@@ -15,7 +15,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
 
-type Line = { product_id: string; quantity: string; unit_price: string };
+type Line = { product_id: string; quantity: string; unit_price: string; empties_in: string; empties_sold: string; loaned: string };
 
 const props = defineProps<{
     suggested_number: string;
@@ -32,7 +32,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 // Fecha local de hoy (YYYY-MM-DD) sin corrimientos por zona horaria.
 const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const emptyLine = (): Line => ({ product_id: '', quantity: '1', unit_price: '' });
+const emptyLine = (): Line => ({ product_id: '', quantity: '1', unit_price: '', empties_in: '', empties_sold: '', loaned: '' });
 
 const form = useForm({
     number: props.suggested_number,
@@ -82,6 +82,7 @@ const pickProduct = (line: Line, id: string) => {
     const product = props.products.find((p) => String(p.id) === id);
     if (product) line.unit_price = priceFor(product);
 };
+const isCylinder = (id: string) => Number(props.products.find((p) => String(p.id) === id)?.weight_kg ?? 0) >= 3;
 const unitOf = (id: string) => props.products.find((p) => String(p.id) === id)?.unit ?? '';
 
 /** Totales referenciales en pantalla; el servidor recalcula con precisión decimal. */
@@ -279,6 +280,21 @@ const submit = () => {
                             >
                                 <Trash2 class="text-destructive" />
                             </Button>
+
+                            <div v-if="isCylinder(line.product_id)" class="grid gap-3 border-t pt-3 sm:col-span-full sm:grid-cols-3">
+                                <div class="grid gap-1">
+                                    <Label :for="`ein-${index}`" class="text-xs">Vacíos que devuelve (entrada)</Label>
+                                    <Input :id="`ein-${index}`" v-model="line.empties_in" type="number" min="0" step="1" inputmode="numeric" />
+                                </div>
+                                <div class="grid gap-1">
+                                    <Label :for="`esold-${index}`" class="text-xs">Bal. vendidos (envases vacíos que compra)</Label>
+                                    <Input :id="`esold-${index}`" v-model="line.empties_sold" type="number" min="0" step="1" inputmode="numeric" />
+                                </div>
+                                <div class="grid gap-1">
+                                    <Label :for="`loan-${index}`" class="text-xs">Bal. falta (prestados al cliente)</Label>
+                                    <Input :id="`loan-${index}`" v-model="line.loaned" type="number" min="0" step="1" inputmode="numeric" />
+                                </div>
+                            </div>
                         </div>
 
                         <p class="tabular text-right text-base font-semibold">

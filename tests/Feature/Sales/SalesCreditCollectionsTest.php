@@ -320,10 +320,10 @@ class SalesCreditCollectionsTest extends TestCase
         $collection = Collection::firstOrFail();
         $this->post(route('collections.annul', $collection), ['reason' => 'Sin permiso'])->assertForbidden();
 
-        // Encargado de almacén: nada de cobranzas ni ventas.
+        // Encargado de almacén (planta): sin cobranzas ni créditos; sí registra ventas (CI).
         $this->actingAs($this->userWithRole(RoleName::EncargadoAlmacen));
         $this->get(route('collections.index'))->assertForbidden();
-        $this->get(route('sales.index'))->assertForbidden();
+        $this->get(route('sales.index'))->assertOk(); // el almacén (planta) registra los CI
         $this->get(route('credits.index'))->assertForbidden();
         $this->get(route('statements.index'))->assertForbidden();
 

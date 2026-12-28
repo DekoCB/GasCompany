@@ -40,6 +40,9 @@ class SaveSaleRequest extends FormRequest
             'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.product_id' => ['required', 'integer', 'distinct', Rule::exists('products', 'id')->where('is_active', true)],
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999999999.999', 'decimal:0,3'],
+            'items.*.empties_in' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'items.*.empties_sold' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'items.*.loaned' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
         ];
     }

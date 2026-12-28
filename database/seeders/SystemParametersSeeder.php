@@ -25,6 +25,22 @@ class SystemParametersSeeder extends Seeder
                 'description' => 'Porcentaje de IGV de referencia; se aplicará al activar la facturación.',
             ],
             [
+                'key' => 'glp.opening_kg',
+                'group' => 'Planta GLP',
+                'type' => 'decimal',
+                'value' => '0',
+                'label' => 'Existencia inicial de GLP (kg)',
+                'description' => 'Kilos de GLP en los tanques antes de la primera compra registrada en el sistema.',
+            ],
+            [
+                'key' => 'glp.merma_g_per_kg',
+                'group' => 'Planta GLP',
+                'type' => 'decimal',
+                'value' => '5',
+                'label' => 'Merma de GLP (gramos por kilo vendido)',
+                'description' => 'Se descuenta de la existencia de GLP en el reporte diario de planta.',
+            ],
+            [
                 'key' => 'currency.usd_rate',
                 'group' => 'Moneda',
                 'type' => 'decimal',

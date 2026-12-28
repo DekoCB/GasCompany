@@ -126,6 +126,17 @@ return [
             'order' => 65,
         ],
 
+        'plant' => [
+            'label' => 'Planta GLP',
+            'group' => 'comercial',
+            'icon' => 'Factory',
+            'route' => 'plant.report',
+            'folder' => 'Plant',
+            'enabled' => true,
+            'actions' => ['view', 'create', 'annul', 'export'],
+            'order' => 68,
+        ],
+
         'containers' => [
             'label' => 'Balones prestados',
             'group' => 'comercial',

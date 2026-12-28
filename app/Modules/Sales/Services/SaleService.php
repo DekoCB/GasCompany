@@ -7,6 +7,7 @@ namespace App\Modules\Sales\Services;
 use App\Models\SystemParameter;
 use App\Models\User;
 use App\Modules\Collections\Services\CollectionService;
+use App\Modules\Containers\Models\ContainerMovement;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Inventory\Enums\MovementReason;
 use App\Modules\Inventory\Models\StockMovement;
@@ -85,6 +86,13 @@ class SaleService
 
             foreach ($items as $item) {
                 $sale->items()->create($item);
+                // Balones prestados al despachar ("Bal. Falta"): quedan como deuda de envases del cliente.
+                if ($item['loaned'] > 0) {
+                    (new ContainerMovement([
+                        'customer_id' => $customer->id, 'product_id' => $item['product_id'], 'type' => ContainerMovement::LOAN,
+                        'quantity' => $item['loaned'], 'movement_date' => $data['sale_date'], 'notes' => "Préstamo en venta {$sale->number}",
+                    ]))->forceFill(['sale_id' => $sale->id, 'created_by' => $actor->id])->save();
+                }
             }
 
             // Salida de stock (orden fijo por producto para evitar interbloqueos).
@@ -144,6 +152,8 @@ class SaleService
             foreach ($movements as $movement) {
                 $this->stock->reverse($movement, MovementReason::SaleAnnulment, "Anulación venta {$locked->number}: {$reason}", $actor);
             }
+
+            ContainerMovement::query()->where('sale_id', $locked->id)->delete();
 
             $locked->forceFill([
                 'status' => Sale::ANNULLED, 'annulled_by' => $actor->id,
@@ -212,6 +222,9 @@ class SaleService
                 'quantity' => $quantity,
                 'kilos' => bcmul($quantity, (string) ($weights[(int) $item['product_id']] ?? '0'), 3),
                 'unit_price' => $price,
+                'empties_in' => (int) ($item['empties_in'] ?? 0),
+                'empties_sold' => (int) ($item['empties_sold'] ?? 0),
+                'loaned' => (int) ($item['loaned'] ?? 0),
                 // Redondeo comercial (mitad hacia arriba) a 2 decimales.
                 'line_total' => bcadd(bcmul($quantity, $price, 6), '0.005', 2),
             ];

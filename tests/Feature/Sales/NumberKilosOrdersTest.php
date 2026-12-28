@@ -167,4 +167,31 @@ class NumberKilosOrdersTest extends TestCase
         $this->admin()->put(route('customers.update', $this->customer), ['document_type' => 'dni', 'document_number' => '45678912', 'name' => 'Cliente Uno', 'price_per_kg' => '3.9712'])->assertSessionHasNoErrors();
         $this->assertSame('3.9712', (string) $this->customer->fresh()->price_per_kg);
     }
+
+    public function test_ci_con_balon_prestado_reporte_diario_compra_glp_y_kardex(): void
+    {
+        $this->admin();
+        $this->post(route('plant.receipts.store'), ['receipt_date' => now()->toDateString(), 'kilos_loaded' => '1000', 'price_per_ton' => '1000'])->assertSessionHasNoErrors();
+        $this->assertSame('1000.00', (string) \App\Modules\Plant\Models\GlpReceipt::firstOrFail()->amount);
+
+        $this->post(route('sales.store'), $this->payload(['items' => [['product_id' => $this->product->id, 'quantity' => '3', 'unit_price' => '48.00', 'empties_in' => 2, 'loaned' => 1]]]))->assertSessionHasNoErrors();
+        $this->assertSame(1, \App\Modules\Containers\Models\ContainerMovement::balance($this->customer->id, $this->product->id));
+
+        $r = app(\App\Modules\Plant\Services\PlantReportService::class)->day(now()->toDateString());
+        $this->assertSame('1000.000', $r['glp']['received']);
+        $this->assertSame('30.000', $r['glp']['sold']);
+        $this->assertSame('0.150', $r['glp']['merma']);
+        $this->assertSame('969.850', $r['glp']['closing']);
+        $this->assertSame(1, (int) $r['cylinders'][0]['loaned']);
+
+        $this->get(route('plant.report'))->assertOk();
+        $this->get(route('plant.receipts'))->assertOk();
+        $this->get(route('plant.kardex'))->assertOk();
+        $this->get(route('plant.export', ['format' => 'csv']))->assertOk();
+        $this->post(route('plant.closing'), ['closing_date' => now()->toDateString(), 'counted_kg' => '969', 'tank1_end_pct' => '55'])->assertSessionHasNoErrors();
+
+        $sale = Sale::firstOrFail();
+        $this->post(route('sales.annul', $sale), ['reason' => 'error de digitación'])->assertSessionHasNoErrors();
+        $this->assertSame(0, \App\Modules\Containers\Models\ContainerMovement::balance($this->customer->id, $this->product->id));
+    }
 }
