@@ -48,6 +48,7 @@ final class RoleMatrix
                 'sales' => ['view', 'create', 'edit', 'export'],
                 'orders' => ['view', 'create', 'annul'],
                 'plant' => ['view', 'export'],
+                'statistics' => ['view'],
                 'containers' => ['view', 'create', 'export'],
                 'credits' => ['view'],
                 'account_statements' => ['view', 'export'],

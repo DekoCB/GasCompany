@@ -202,6 +202,17 @@ return [
         ],
 
         // ---- Análisis -------------------------------------------------------
+        'statistics' => [
+            'label' => 'Estadísticas',
+            'group' => 'analisis',
+            'icon' => 'ChartLine',
+            'route' => 'statistics.index',
+            'folder' => 'Statistics',
+            'enabled' => true,
+            'actions' => ['view'],
+            'order' => 5,
+        ],
+
         'reports' => [
             'label' => 'Reportes',
             'group' => 'analisis',

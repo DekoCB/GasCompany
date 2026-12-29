@@ -41,6 +41,14 @@ class SystemParametersSeeder extends Seeder
                 'description' => 'Se descuenta de la existencia de GLP en el reporte diario de planta.',
             ],
             [
+                'key' => 'stats.forecast_min_months',
+                'group' => 'Estadísticas',
+                'type' => 'integer',
+                'value' => '12',
+                'label' => 'Meses de historia para habilitar proyecciones',
+                'description' => 'Las proyecciones y la estacionalidad se activarán cuando haya al menos esta cantidad de meses de ventas.',
+            ],
+            [
                 'key' => 'currency.usd_rate',
                 'group' => 'Moneda',
                 'type' => 'decimal',
